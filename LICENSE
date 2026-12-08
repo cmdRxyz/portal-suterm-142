@@ -1,0 +1,74 @@
+LICENCIA PROPIETARIA DE PROPIEDAD INTELECTUAL INDIVIDUAL
+TODOS LOS DERECHOS RESERVADOS (ALL RIGHTS RESERVED)
+
+Copyright (c) 2026 Ing. Apolo Reynoso (apoloreyru@gmail.com)
+Proyecto: Portal Sindical SUTERM · Sección 142
+
+================================================================================
+1. TITULARIDAD Y PROTECCIÓN DE LA PROPIEDAD INTELECTUAL
+================================================================================
+
+El presente repositorio, incluyendo de forma enunciativa mas no limitativa el código
+fuente (backend, frontend, scripts, migraciones y configuraciones), la arquitectura
+de software, el diseño de bases de datos, las interfaces gráficas, los logotipos
+propios, la documentación técnica, los diagramas y cualquier obra derivada o
+material contenido en este proyecto (en adelante, el "Software"), es propiedad
+intelectual exclusiva e individual de Ing. Apolo Reynoso (en adelante, el
+"Titular"), protegido por las leyes de derechos de autor, propiedad industrial y
+tratados internacionales aplicables.
+
+================================================================================
+2. RESERVA TOTAL DE DERECHOS Y RESTRICCIONES DE USO
+================================================================================
+
+Salvo autorización previa, expresa y por escrito otorgada por el Titular, queda
+estrictamente PROHIBIDO a cualquier persona física o moral:
+
+  a) Copiar, reproducir, clonar para uso propio o distribuir total o parcialmente
+     el Software por cualquier medio físico o digital.
+  b) Modificar, adaptar, traducir, descompilar, desensamblar, realizar ingeniería
+     inversa o crear obras derivadas basadas en el Software.
+  c) Usar, instalar, desplegar o ejecutar el Software en entornos personales,
+     institucionales, sindicales, gubernamentales o comerciales.
+  d) Vender, alquilar, arrendar, sublicenciar, ceder o explotar comercialmente el
+     Software o cualquiera de sus componentes.
+  e) Suprimir, ocultar o alterar los avisos de derechos de autor, marcas,
+     atribuciones o la presente licencia incluidos en el repositorio.
+
+================================================================================
+3. ALCANCE EN PLATAFORMAS DE ALOJAMIENTO (GITHUB)
+================================================================================
+
+La publicación o alojamiento de este repositorio en GitHub u otra plataforma de
+control de versiones tiene únicamente fines de resguardo, portafolio, revisión
+autorizada o colaboración expresamente invitada por el Titular. El acceso de
+lectura al código fuente NO otorga licencia implícita ni permiso de uso, copia,
+bifurcación comercial o despliegue.
+
+================================================================================
+4. COLABORACIONES Y CONTRIBUCIONES
+================================================================================
+
+Cualquier colaborador autorizado expresamente por el Titular para aportar código,
+documentación o mejoras al repositorio deberá respetar la titularidad individual
+del Titular, salvo acuerdo escrito distinto que establezca expresamente un
+régimen de coautoría o cesión diferente.
+
+================================================================================
+5. EXCLUSIÓN DE GARANTÍAS Y LIMITACIÓN DE RESPONSABILIDAD
+================================================================================
+
+EL SOFTWARE SE PROPORCIONA "TAL CUAL" (AS-IS), SIN GARANTÍA DE NINGÚN TIPO,
+EXPRESA O IMPLÍCITA, INCLUYENDO, SIN LIMITACIÓN, GARANTÍAS DE COMERCIABILIDAD,
+IDONEIDAD PARA UN PROPÓSITO PARTICULAR O NO INFRACCIÓN. EN NINGÚN CASO EL TITULAR
+SERÁ RESPONSABLE POR DAÑOS DIRECTOS, INDIRECTOS, INCIDENTALES, ESPECIALES O
+CONSECUENTES DERIVADOS DEL USO O IMPOSIBILIDAD DE USO DEL SOFTWARE SIN LICENCIA
+AUTORIZADA.
+
+================================================================================
+6. CONTACTO PARA LICENCIAMIENTO
+================================================================================
+
+Para solicitar permisos de uso, despliegue institucional o licenciamiento:
+Titular: Ing. Apolo Reynoso
+Correo:  apoloreyru@gmail.com
