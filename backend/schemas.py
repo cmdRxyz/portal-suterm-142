@@ -1,0 +1,118 @@
+from datetime import datetime
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class LoginRequest(BaseModel):
+    """Credenciales para iniciar sesión."""
+
+    username: str = Field(..., min_length=1, max_length=80)
+    password: str = Field(..., min_length=1)
+
+
+class TokenOut(BaseModel):
+    """Respuesta de autenticación JWT."""
+
+    access_token: str
+    token_type: str = "bearer"
+    role: str
+    area_id: Optional[int] = None
+
+
+class UserCreate(BaseModel):
+    """Datos para registrar un usuario por secretaría (solo admin)."""
+
+    username: str = Field(..., min_length=3, max_length=80)
+    password: str = Field(..., min_length=6)
+    role: str = Field(default="secretaria", max_length=30)
+    area_id: Optional[int] = Field(default=None, gt=0)
+
+
+class UserOut(BaseModel):
+    """Salida pública de usuario sin hash de contraseña."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    role: str
+    area_id: Optional[int] = None
+    activo: bool
+
+
+class SolicitudCreate(BaseModel):
+    """Datos de entrada para registrar una nueva solicitud o mensaje de buzón."""
+
+    tipo: str = Field(..., min_length=1, max_length=50)
+    area_id: int = Field(..., gt=0)
+    descripcion: str = Field(..., min_length=1)
+    contacto: Optional[str] = Field(default=None, max_length=255)
+    anonima: bool = False
+
+
+class SolicitudUpdate(BaseModel):
+    """Datos editables de una solicitud existente."""
+
+    tipo: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    area_id: Optional[int] = Field(default=None, gt=0)
+    descripcion: Optional[str] = Field(default=None, min_length=1)
+    contacto: Optional[str] = Field(default=None, max_length=255)
+    anonima: Optional[bool] = None
+
+
+class CambioEstado(BaseModel):
+    """Datos para registrar un cambio de estado en la solicitud."""
+
+    estado: str = Field(..., min_length=1, max_length=40)
+    responsable: Optional[str] = Field(default=None, max_length=120)
+    comentario: Optional[str] = None
+
+
+class EstadoHistorialOut(BaseModel):
+    """Salida de un registro de bitácora de estados."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    solicitud_id: int
+    estado: str
+    responsable: Optional[str] = None
+    fecha: datetime
+    comentario: Optional[str] = None
+
+
+class SolicitudOut(BaseModel):
+    """Salida resumida de una solicitud (incluye el folio generado)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    folio: str
+    tipo: str
+    area_id: int
+    descripcion: str
+    contacto: Optional[str] = None
+    status: str
+    anonima: bool
+    user_id: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class SolicitudDetalleOut(SolicitudOut):
+    """Salida detallada de una solicitud con su historial de estados."""
+
+    historial: list[EstadoHistorialOut] = []
+
+
+class ArchivoOut(BaseModel):
+    """Metadatos de un archivo adjunto o manual en biblioteca."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    solicitud_id: Optional[int] = None
+    nombre: str
+    tipo: str
+    created_at: datetime

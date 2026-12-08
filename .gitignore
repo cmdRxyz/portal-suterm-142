@@ -1,0 +1,27 @@
+# Entorno y secretos (NUNCA subir a Git)
+.env
+*.env.local
+
+# Python / Backend
+backend/venv/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Almacenamiento local de archivos y firmas
+almacen/
+backend/almacen/
+indice/
+
+# Frontend / Node
+node_modules/
+frontend/dist/
+
+# Sistema / IDE
+.DS_Store
+Thumbs.db
+.vscode/

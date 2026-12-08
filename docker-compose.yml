@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16
+    container_name: suterm_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: suterm
+      POSTGRES_PASSWORD: cambia-esta-clave
+      POSTGRES_DB: suterm142
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # (más servicios se irán agregando en fases posteriores)
+
+volumes:
+  pgdata:
