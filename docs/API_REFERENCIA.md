@@ -73,6 +73,16 @@ Implementado en `backend/routers/chat.py`.
 |--------|------|------|--------|-----------|
 | `POST` | `/api/chat` | No | `Mensaje` (`texto`, `folio?`) | `200` (`{"respuesta": "..."}`) |
 
+**Piloto de fase 7 (aislado del endpoint).** Desde `backend/`, ejecutar
+`python -B -m unittest discover -s tests -p test_manual_chat.py -v`.
+La prueba usa pasajes ficticios y un sustituto determinista del modelo:
+verifica la selección de un pasaje con su fuente, la respuesta sin respaldo
+documental y la orientación por reglas cuando el modelo no responde. El
+sustituto de reglas solo confirma que se delega a esa función. No requiere
+Docker, PostgreSQL ni Ollama; no consulta folios ni cambia el chat en producción.
+Quedan pendientes la conexión a manuales oficiales verificados, la integración
+con el endpoint y la evaluación de recuperación y respuestas con el modelo real.
+
 ---
 
 ## 6. Módulos base y contratos pendientes
