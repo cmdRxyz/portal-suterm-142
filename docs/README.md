@@ -9,6 +9,7 @@
 | Si necesitas… | Empieza por | Qué encontrarás |
 |---------------|-------------|-----------------|
 | Entender qué ya funciona y qué falta | [FASES_DESARROLLO.md](FASES_DESARROLLO.md) | Estado real de Fases 1–6 y alcance de Fases 7–11 |
+| Reproducir el piloto de manuales de la fase 7 | [Piloto de consulta de manuales](FASE_7_PILOTO_MANUALES.md) | Tres pruebas sin Ollama, alcance verificado y siguiente paso |
 | Levantar el proyecto en local | [INSTALACION_DESPLIEGUE.md](INSTALACION_DESPLIEGUE.md) | Docker PostgreSQL, Alembic, `seed.py`, FastAPI y Vite |
 | Revisar diseño técnico y datos | [ARQUITECTURA.md](ARQUITECTURA.md) | Diagramas de componentes, modelo ER de 8 tablas y flujos |
 | Consumir o extender el backend | [API_REFERENCIA.md](API_REFERENCIA.md) | Endpoints actuales, esquemas Pydantic, JWT y brechas |
