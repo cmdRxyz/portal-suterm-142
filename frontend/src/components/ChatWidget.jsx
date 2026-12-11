@@ -14,22 +14,25 @@ function localBotReply(texto) {
   if (q.includes('folio')) {
     return `Cada solicitud genera un folio único como S142-${year}-00001. Úsalo en la sección Inicio → “Consulta tu folio” para ver su estado.`;
   }
-  if (q.includes('trámite') || q.includes('solicitud') || q.includes('registro')) {
+  if (q.includes('trámite') || q.includes('tramite') || q.includes('solicitud') || q.includes('registro')) {
     return 'Entra a Trámites → llena el formulario con tipo, secretaría destino y descripción → presiona “Registrar y generar folio”. Recibirás un folio para dar seguimiento.';
   }
   if (q.includes('firma') || q.includes('firmar')) {
-    return 'Al registrar un trámite activa la casilla “requiere mi firma electrónica” y dibuja tu firma en el recuadro. En producción se cifra y se vincula a tu identidad y fecha.';
+    return 'Al registrar un trámite activa la casilla “requiere mi firma electrónica” y dibuja tu firma en el recuadro.';
   }
   if (q.includes('calendario') || q.includes('asamblea') || q.includes('cita')) {
-    return 'La sección Calendario muestra asambleas, citas y eventos del mes. En la versión real podrás agendar citas ligadas a tus folios.';
+    return 'La sección Calendario muestra asambleas, citas y eventos del mes.';
   }
-  if (q.includes('buzón') || q.includes('queja') || q.includes('sugerencia')) {
+  if (q.includes('buzón') || q.includes('buzon') || q.includes('queja') || q.includes('sugerencia')) {
     return 'En “Sugerencias y quejas” puedes enviar mensajes de forma identificada o anónima. Todo mensaje genera folio para seguimiento.';
+  }
+  if (q.includes('biblioteca') || q.includes('manual') || q.includes('contrato')) {
+    return 'En la sección Biblioteca puedes buscar y descargar los manuales y documentos oficiales disponibles.';
   }
   if (q.includes('hola') || q.includes('buenas')) {
     return '¡Hola! ¿En qué puedo ayudarte hoy?';
   }
-  return 'Puedo orientarte sobre: registro de trámites, consulta de folios, firma digital, calendario y buzón. En producción me conectaré a los manuales y expedientes para darte respuestas con datos reales.';
+  return 'Orientación básica (sin conexión con el servidor): puedo orientarte sobre registro de trámites, consulta de folios, firma digital, calendario, biblioteca y buzón.';
 }
 
 export default function ChatWidget() {
@@ -37,6 +40,7 @@ export default function ChatWidget() {
   const [messages, setMessages] = useState([]);
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState('');
+  const [folio, setFolio] = useState('');
   const bodyRef = useRef(null);
   const initializedRef = useRef(false);
 
@@ -51,7 +55,7 @@ export default function ChatWidget() {
     setTimeout(() => {
       setTyping(false);
       setMessages((prev) => [...prev, { cls: 'bot', txt: reply }]);
-    }, 550);
+    }, 350);
   };
 
   const toggleChat = () => {
@@ -60,25 +64,33 @@ export default function ChatWidget() {
     if (next && !initializedRef.current) {
       initializedRef.current = true;
       botSay(
-        '¡Hola! Soy el asistente virtual de la Sección 142. Puedo orientarte sobre trámites, folios, calendario y biblioteca (respuestas de demostración).'
+        '¡Hola! Soy el asistente virtual de la Sección 142. Puedo responder con base en los manuales oficiales, orientarte sobre el portal o consultar un folio si iniciaste sesión.'
       );
     }
   };
 
   const sendUser = async (raw) => {
     const clean = raw.trim();
+    const folioTrimmed = folio.trim();
     if (!clean) return;
-    setMessages((prev) => [...prev, { cls: 'user', txt: clean }]);
+    const label = folioTrimmed ? `[${folioTrimmed}] ${clean}` : clean;
+    setMessages((prev) => [...prev, { cls: 'user', txt: label }]);
     setText('');
 
     try {
-      const { data } = await api.post('/chat', { texto: clean });
+      const payload = folioTrimmed ? { texto: clean, folio: folioTrimmed } : { texto: clean };
+      const { data } = await api.post('/chat', payload);
       if (data?.respuesta) {
         botSay(data.respuesta);
         return;
       }
-    } catch {
-      // Fallback al motor de reglas local mientras se implementa Fase 7
+    } catch (err) {
+      const status = err?.response?.status;
+      const detail = err?.response?.data?.detail;
+      if (status && status < 500 && typeof detail === 'string' && detail.trim()) {
+        botSay(detail);
+        return;
+      }
     }
     botSay(localBotReply(clean));
   };
@@ -98,7 +110,7 @@ export default function ChatWidget() {
           <div className="avatar">🤖</div>
           <div>
             <h4>Asistente S142</h4>
-            <small>En línea · respuestas de demostración</small>
+            <small>En línea · Manuales y orientación</small>
           </div>
           <button className="x" id="chatClose" onClick={() => setOpen(false)}>
             ✕
@@ -106,7 +118,7 @@ export default function ChatWidget() {
         </div>
         <div className="chat-body" id="chatBody" ref={bodyRef}>
           {messages.map((m, idx) => (
-            <div className={`msg ${m.cls}`} key={idx}>
+            <div className={`msg ${m.cls}`} key={idx} style={{ whiteSpace: 'pre-line' }}>
               {m.txt}
             </div>
           ))}
@@ -119,7 +131,23 @@ export default function ChatWidget() {
             </button>
           ))}
         </div>
-        <div className="chat-input">
+        <div
+          style={{
+            padding: '6px 10px 0',
+            borderTop: '1px solid var(--line)',
+            background: '#fff',
+          }}
+        >
+          <input
+            id="chatFolio"
+            aria-label="Folio opcional para consulta con sesión"
+            placeholder="Folio opcional (requiere sesión, ej. S142-2026-00001)"
+            value={folio}
+            onChange={(e) => setFolio(e.target.value)}
+            style={{ width: '100%', fontSize: 12, padding: '6px 9px' }}
+          />
+        </div>
+        <div className="chat-input" style={{ borderTop: 0 }}>
           <input
             id="chatText"
             placeholder="Escribe tu duda…"

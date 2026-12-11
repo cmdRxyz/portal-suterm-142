@@ -35,6 +35,22 @@ def crear_access_token(data: dict, expires_delta: timedelta | None = None) -> st
     return jwt.encode(to_encode, JWT_SECRET, algorithm=JWT_ALGORITHM)
 
 
+def _resolve_user_from_token(token: str, db: Session) -> User | None:
+    try:
+        payload = jwt.decode(
+            token,
+            JWT_SECRET,
+            algorithms=[JWT_ALGORITHM],
+        )
+        username: str | None = payload.get("sub")
+        if not username:
+            return None
+    except JWTError:
+        return None
+
+    return db.query(User).filter(User.username == username, User.activo.is_(True)).first()
+
+
 def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
@@ -48,22 +64,20 @@ def get_current_user(
     if credentials is None or not credentials.credentials:
         raise cred_exc
 
-    try:
-        payload = jwt.decode(
-            credentials.credentials,
-            JWT_SECRET,
-            algorithms=[JWT_ALGORITHM],
-        )
-        username: str | None = payload.get("sub")
-        if not username:
-            raise cred_exc
-    except JWTError:
-        raise cred_exc
-
-    user = db.query(User).filter(User.username == username, User.activo.is_(True)).first()
+    user = _resolve_user_from_token(credentials.credentials, db)
     if user is None:
         raise cred_exc
     return user
+
+
+def get_optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """Retorna el usuario activo si se envió un JWT válido, o None para consultas públicas."""
+    if credentials is None or not credentials.credentials:
+        return None
+    return _resolve_user_from_token(credentials.credentials, db)
 
 
 @router.post("/login", response_model=TokenOut)

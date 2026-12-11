@@ -67,21 +67,17 @@ Implementado en `backend/routers/archivos.py`.
 
 ## 5. Chatbot (`/api/chat`)
 
-Implementado en `backend/routers/chat.py`.
+Implementado en `backend/routers/chat.py`, `backend/manual_chat.py`, `backend/manual_loader.py` y `backend/ollama_client.py`.
 
 | Método | Ruta | Auth | Cuerpo | Respuesta |
 |--------|------|------|--------|-----------|
-| `POST` | `/api/chat` | No | `Mensaje` (`texto`, `folio?`) | `200` (`{"respuesta": "..."}`) |
+| `POST` | `/api/chat` | Opcional (obligatoria si se envía `folio`) | `Mensaje` (`texto`, `folio?`) | `200` (`{"respuesta": "..."}`) |
 
-**Piloto de fase 7 (aislado del endpoint).** Desde `backend/`, ejecutar
-`python -B -m unittest discover -s tests -p test_manual_chat.py -v`.
-La prueba usa pasajes ficticios y un sustituto determinista del modelo:
-verifica la selección de un pasaje con su fuente, la respuesta sin respaldo
-documental y la orientación por reglas cuando el modelo no responde. El
-sustituto de reglas solo confirma que se delega a esa función. No requiere
-Docker, PostgreSQL ni Ollama; no consulta folios ni cambia el chat en producción.
-Quedan pendientes la conexión a manuales oficiales verificados, la integración
-con el endpoint y la evaluación de recuperación y respuestas con el modelo real.
+**Comportamiento de Fase 7 (`feat/fase-7-chatbot-rag`):**
+- **Consultas generales (sin `folio`):** carga y fragmenta únicamente registros en `archivos` con `tipo="manual"` (`backend/manual_loader.py`). Genera embeddings con Ollama (`OLLAMA_EMBED_MODEL`, por defecto `qwen3-embedding`) y redacta la respuesta en español con `OLLAMA_CHAT_MODEL` (por defecto `qwen3:0.6b`), citando `Fuente: <nombre>`. Si el pasaje recuperado no contiene la respuesta, responde `"No encontré esa información en los manuales consultados."` sin inventar requisitos.
+- **Consultas sobre expediente (con `folio`):** exige `Authorization: Bearer <access_token>` válido (`401` si falta) y valida permisos por rol, `area_id` y `confidencial` (`403` si no tiene acceso; `404` si el folio no existe). Nunca indexa expedientes junto con los manuales.
+- **Respaldo resiliente:** si Ollama no responde (`ConnectionError` / `TimeoutError`), conserva el motor de reglas FAQ para consultas generales o devuelve el estado verificado del expediente cuando la consulta por `folio` ya fue autorizada.
+- **Pruebas automatizadas:** desde `backend/`, ejecutar `python -B -m unittest discover -s tests -v`. Las pruebas verifican carga de manuales, cliente Ollama simulado, flujo completo de `/api/chat` y permisos por folio sin requerir Docker, PostgreSQL ni Ollama activo. La integración también fue validada localmente contra Ollama `0.40.21` (`qwen3-embedding` y `qwen3:0.6b`) calibrando el umbral en `0.50`; queda pendiente validar contra los manuales oficiales finales en la biblioteca.
 
 ---
 

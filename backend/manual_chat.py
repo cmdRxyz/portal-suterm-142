@@ -28,33 +28,38 @@ def _unit(vector: Sequence[float]) -> tuple[float, ...]:
 
 class ManualChat:
     def __init__(self, passages: Iterable[Passage], model: LocalModel,
-                 rules: Callable[[str], str]):
+                 rules: Callable[[str], str], min_score: float = 0.50):
         self.manuals = tuple(p for p in passages if p.kind == "manual" and p.text.strip())
         self.model = model
         self.rules = rules
+        self.min_score = min_score
         self._index = None
 
-    def reply(self, question: str) -> dict[str, str]:
+    def reply_with_status(self, question: str) -> tuple[str, dict[str, str]]:
+        """Responde usando los manuales y reporta si hubo coincidencia, ausencia o respaldo."""
         missing = {"respuesta": "No encontré esa información en los manuales consultados."}
         if not question.strip() or not self.manuals:
-            return missing
+            return ("no_match", missing)
         try:
             if self._index is None:
                 self._index = [(p, _unit(self.model.embed(p.text))) for p in self.manuals]
             query = _unit(self.model.embed(question))
             if not query:
-                return missing
+                return ("no_match", missing)
             candidates = (
                 (sum(a * b for a, b in zip(query, vector, strict=True)), passage)
                 for passage, vector in self._index if vector
             )
             score, passage = max(candidates, key=lambda item: item[0], default=(0, None))
-            # Umbral del piloto: calibrar con consultas reales antes de integrar.
-            if passage is None or score < 0.65:
-                return missing
+            # Calibrado con qwen3-embedding (pertinente ~0.62, no relacionado ~0.33).
+            if passage is None or score < self.min_score:
+                return ("no_match", missing)
             answer = self.model.answer(question, passage.text)
         except (ConnectionError, TimeoutError):
-            return {"respuesta": "Orientación básica (sin consulta documental): " + self.rules(question)}
+            return ("offline", {"respuesta": "Orientación básica (sin consulta documental): " + self.rules(question)})
         if not answer or not answer.strip():
-            return missing
-        return {"respuesta": f"{answer.strip()}\nFuente: {passage.source}"}
+            return ("unanswered", missing)
+        return ("grounded", {"respuesta": f"{answer.strip()}\nFuente: {passage.source}"})
+
+    def reply(self, question: str) -> dict[str, str]:
+        return self.reply_with_status(question)[1]

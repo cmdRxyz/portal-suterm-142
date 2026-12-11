@@ -1,26 +1,34 @@
-# Fase 7: piloto de consulta de manuales
+# Fase 7: integración de RAG sobre manuales y folios
 
-**Estado en `feat/fase-7-chatbot-rag`: tres pruebas unitarias aprobadas; integración con el portal pendiente.** El [piloto](../backend/manual_chat.py) recibe pasajes en memoria y conserva únicamente los de tipo `manual` con texto. Selecciona un pasaje por similitud y, si recibe una respuesta del modelo, añade el nombre de la fuente. No modifica `POST /api/chat` ni el widget, no lee archivos subidos y no consulta expedientes.
+**Estado en `feat/fase-7-chatbot-rag`: integración implementada en backend y frontend, probada con pruebas unitarias offline y evaluada localmente contra Ollama (`qwen3-embedding` + `qwen3:0.6b`).**
 
-## Reproducir el resultado
+## Qué está implementado
 
-Desde la raíz de la rama, con Python 3.12, ejecutar:
+- [ollama_client.py](../backend/ollama_client.py): cliente HTTP local para Ollama (`OLLAMA_BASE_URL`, `OLLAMA_CHAT_MODEL=qwen3:0.6b`, `OLLAMA_EMBED_MODEL=qwen3-embedding`, `OLLAMA_TIMEOUT=45.0`) con compatibilidad `/api/embed` y `/api/embeddings`, limpieza de bloques `<think>` y detección de `NO_DISPONIBLE`.
+- [manual_loader.py](../backend/manual_loader.py): lectura y fragmentación únicamente de registros `archivos` con `tipo="manual"` (excluyendo adjuntos) y caché en memoria invalidada automáticamente ante cambios.
+- [manual_chat.py](../backend/manual_chat.py): umbral de similitud calibrado en `0.50` tras pruebas reales con `qwen3-embedding` (consulta pertinente `0.6220`, relacionada sin respuesta `0.5680`, ajena `0.3275`).
+- [routers/chat.py](../backend/routers/chat.py): integración de `POST /api/chat` con recuperación sobre manuales, respaldo al motor de reglas FAQ cuando Ollama no responde y consulta contextual de `folio` protegida por autenticación JWT y permisos por rol, área y confidencialidad.
+- [ChatWidget.jsx](../frontend/src/components/ChatWidget.jsx): soporte para campo opcional de `folio` (con sesión JWT), manejo explícito de respuestas `401`/`403`/`404` y respaldo local resiliente.
+
+## Reproducir las pruebas automatizadas
+
+Desde `backend/`, con Python 3.12, ejecutar:
 
 ```sh
-cd backend
-python -B -m unittest discover -s tests -p test_manual_chat.py -v
+python -B -m unittest discover -s tests -v
 ```
 
-**Resultado observado con Python 3.12.10:** `Ran 3 tests`, `OK`. La [suite](../backend/tests/test_manual_chat.py) usa dos pasajes de manual ficticios, un adjunto ficticio que debe excluirse y un sustituto determinista de Ollama. No requiere red, Docker, PostgreSQL ni descargar modelos.
+Las pruebas unitarias usan SQLite en memoria y sustitutos deterministas de Ollama (`11` pruebas aprobadas sin requerir red, Docker ni PostgreSQL).
 
-| Caso | Qué comprueba la prueba |
-|---|---|
-| Respuesta con fuente | Para la reposición de credencial, solo el pasaje pertinente llega a la generación. La respuesta incluye «Fuente: Guía ficticia». El adjunto no llega al modelo. |
-| Información ausente | Una consulta ajena al manual no llega a generación. Una pregunta relacionada sobre el costo sí recupera el pasaje, pero el modelo simulado no encuentra una respuesta. En ambos casos, el piloto indica que no encontró la información. |
-| Modelo no disponible | Una desconexión simulada durante la generación activa la función de respaldo. Su salida se identifica como «Orientación básica (sin consulta documental)», no como respuesta del manual. |
+## Evaluación observada con Ollama local
 
-## Qué falta antes de conectarlo al portal
+Con Ollama `0.40.21`, `qwen3-embedding:latest` (4096 dimensiones) y `qwen3:0.6b` sobre pasajes sintéticos en SQLite en memoria:
+- Pregunta cubierta (`¿Qué documentos necesito para la reposición de credencial?`, score `0.6220`): respondió fielmente al pasaje citando `Fuente: manual_credencial.txt`.
+- Pregunta relacionada sin dato en el manual (`¿Cuánto cuesta la reposición de credencial?`, score `0.5680`): respondió `"No encontré esa información en los manuales consultados."` sin inventar costo.
+- Pregunta ajena (`¿Cuál es el presupuesto anual del sindicato?`, score `0.3275`): filtrada por umbral sin invocar generación.
+- Consulta autenticada de folio (`S142-2026-00001`): respondió con estado y revisor verificados en `0.82s`.
 
-Las pruebas verifican cómo se selecciona el contexto y cómo se trata la respuesta del modelo. **No demuestran que Qwen responda con fidelidad**, ni miden latencia o memoria. La función de respaldo también es un sustituto: no se ha ejercitado aquí el motor de reglas del portal.
+## Pendiente antes de cerrar la fase en `main`
 
-El siguiente paso es repetir las preguntas con Ollama local, sin expedientes: usar `qwen3-embedding:0.6b` para la búsqueda y evaluar `qwen3:8b` (o `qwen3:4b` según el servidor) para responder. Contrastar cada respuesta con el pasaje original, especialmente la pregunta sobre el costo, cuya respuesta **no** figura en el manual. Solo después corresponde conectar los manuales oficiales verificados y el endpoint. La consulta de un folio queda fuera del piloto hasta poder verificar en el backend el permiso sobre ese expediente.
+1. Cargar los manuales oficiales reales en la biblioteca (`tipo="manual"`) y validar las respuestas con el servidor PostgreSQL del portal.
+2. Actualizar la tabla de estado en [FASES_DESARROLLO.md](FASES_DESARROLLO.md) y [README.md](../README.md) al aprobar el Pull Request hacia `main`.
