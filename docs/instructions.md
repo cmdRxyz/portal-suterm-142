@@ -1,15 +1,18 @@
 # Fase 7: recomendación provisional para Ollama
 
-Para la fase 7 del portal, empezaría con `qwen3:8b` en Ollama para redactar las respuestas y `qwen3-embedding:0.6b` para buscar en los manuales oficiales. Son dos tareas distintas: si alguien pregunta «¿qué documentos necesito para este trámite?», el segundo modelo localiza el pasaje pertinente y el primero lo explica en español. Si el manual no contiene la respuesta, el chat debe decirlo en vez de inventar un requisito.
+Para la fase 7 del portal, empezaría con `qwen3:0.6b` en Ollama para redactar las respuestas y `qwen3-embedding` para buscar en los manuales oficiales. Son dos tareas distintas: si alguien pregunta «¿qué documentos necesito para este trámite?», el segundo modelo localiza el pasaje pertinente y el primero lo explica en español. Si el manual no contiene la respuesta, el chat debe decirlo en vez de inventar un requisito.
 
 Para los folios, no indexaría expedientes junto con los manuales. FastAPI debe comprobar primero quién pregunta y si tiene permiso sobre ese folio. Solo entonces entregaría al modelo local los datos necesarios para responder. Si Ollama no está disponible, el portal conservaría el asistente por reglas, tal como pide el plan.
 
-La descarga de `qwen3:8b` es de 5.2 GB y la del modelo de búsqueda es de 639 MB; eso no equivale a la memoria necesaria al ejecutarlos. Si tu equipo tiene recursos limitados, probaría `qwen3:4b`, de 2.5 GB, sin cambiar el resto del diseño. No he medido el rendimiento en tu equipo.
-
-**¿Qué RAM y tarjeta gráfica tiene la computadora personal donde correrá Ollama?**
+**¿Qué RAM y tarjeta gráfica tiene la computadora sindical donde correrá Ollama?**
 
 - RAM del servidor: pendiente.
 - Tarjeta gráfica y memoria de video (VRAM): pendientes.
+
+**¿Qué RAM y tarjeta gráfica tiene la computadora personal donde correrá Ollama?**
+
+- RAM del servidor: 16gb usables 10gb.
+- Tarjeta gráfica y memoria de video (VRAM): 6gb.
 
 ---
 

@@ -34,7 +34,7 @@ flowchart LR
 | **Fase 4** | Almacenamiento de Archivos y Biblioteca Digital | ✅ Completada | `main` | `backend/routers/archivos.py` |
 | **Fase 5** | Frontend React + Vite y Vistas Modulares | ✅ Completada | `main` | `frontend/src/App.jsx`, `frontend/src/components/*` |
 | **Fase 6** | Chatbot Nivel 1 (Motor de Reglas FAQ) | ✅ Completada | `main` | `backend/routers/chat.py`, `frontend/src/components/ChatWidget.jsx` |
-| **Fase 7** | Asistente Virtual Inteligente (LLM + RAG) | 🟡 Planificada | `feat/fase-7-chatbot-rag` | Marcadores en `ChatWidget.jsx` |
+| **Fase 7** | Asistente Virtual Inteligente (LLM + RAG) | 🟡 En progreso | `feat/fase-7-chatbot-rag` | `backend/routers/chat.py`, `backend/manual_chat.py`, `backend/manual_loader.py`, `backend/ollama_client.py`, `ChatWidget.jsx` |
 | **Fase 8** | Firma Electrónica Persistente y Cifrada | 🟡 Planificada | `feat/fase-8-firma-electronica` | Stub `backend/routers/firma.py`, tabla `firmas`, `SignatureModal.jsx` |
 | **Fase 9** | Calendario Compartido y Citas por Folio | 🟡 Planificada | `feat/fase-9-calendario-citas` | Stub `backend/routers/calendario.py`, tabla `eventos`, `Calendario.jsx` |
 | **Fase 10** | Privacidad, Permisos por Área, Métricas y Alertas | 🟡 Planificada | `feat/fase-10-seguridad-privacidad-roles` | Endpoints faltantes en `Inicio.jsx`, `Secretarias.jsx`, `Admin.jsx`, `Buzon.jsx`, `Header.jsx` |
