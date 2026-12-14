@@ -100,11 +100,22 @@ Implementado en `backend/routers/firma.py` y `backend/signature_crypto.py` (Fase
 
 ---
 
-## 7. Módulos base y contratos pendientes
+## 7. Calendario y citas por folio (`/api/calendario`)
 
-| Módulo | Endpoint existente | Respuesta actual | Fase de implementación |
-|--------|-------------------|------------------|------------------------|
-| **Calendario** | `GET /api/calendario/estado` | `{"modulo": "calendario", "estado": "pendiente_fase_9"}` | Fase 9 (`feat/fase-9-calendario-citas`) |
+Implementado en `backend/routers/calendario.py` (Fase 9).
+
+| Método | Ruta | Auth | Cuerpo / Parámetros | Respuesta |
+|--------|------|------|---------------------|-----------|
+| `GET` | `/api/calendario/estado` | No | — | `200` (`{"modulo": "calendario", "estado": "activo"}`) |
+| `GET` | `/api/calendario` | Opcional | Query opcionales: `tipo`, `solicitud_id`, `desde`, `hasta`, `solo_publicos` | `200 list[EventoOut]` (solo públicos sin JWT; públicos + privados autorizados con JWT) |
+| `GET` | `/api/calendario/{evento_id}` | Opcional (obligatoria si es privado) | Path: `evento_id` | `200 EventoOut` (`401` si privado sin JWT, `403` si folio sin permiso) |
+| `POST` | `/api/calendario` | Bearer JWT | `EventoCreate` (`titulo`, `tipo`, `fecha_inicio`, `fecha_fin?`, `solicitud_id?`, `folio?`, `publico`) | `201 EventoOut` |
+| `PUT` | `/api/calendario/{evento_id}` | Bearer JWT | `EventoUpdate` (campos opcionales) | `200 EventoOut` |
+| `DELETE` | `/api/calendario/{evento_id}` | Bearer JWT | Path: `evento_id` | `204 No Content` |
+
+---
+
+## 8. Contratos pendientes
 
 ### Endpoints que el frontend ya consulta con fallback
 
@@ -114,4 +125,3 @@ El cliente React realiza llamadas preparatorias a rutas que se completarán en f
 |------------------------|------------|-----------------------------------|---------------|
 | `GET /api/solicitudes/estadisticas` | `Inicio.jsx` | Recalcula totales desde `GET /api/solicitudes` | Fase 10 |
 | `GET /api/areas` | `Secretarias.jsx` | Muestra `AREAS_DEFAULT` (`frontend/src/constants.js`) | Fase 10 |
-| `GET /api/calendario` | `Calendario.jsx` | Muestra eventos de ejemplo del mes en curso | Fase 9 |

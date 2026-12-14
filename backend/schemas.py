@@ -146,3 +146,42 @@ class FirmaVerificacionOut(BaseModel):
     hash_actual: Optional[str] = None
     integra: bool
     detalle: str
+
+
+class EventoCreate(BaseModel):
+    """Datos para crear un evento sindical o cita ligada a un folio."""
+
+    titulo: str = Field(..., min_length=1, max_length=200)
+    tipo: str = Field(..., min_length=1, max_length=50)
+    fecha_inicio: datetime
+    fecha_fin: Optional[datetime] = None
+    solicitud_id: Optional[int] = Field(default=None, gt=0)
+    folio: Optional[str] = Field(default=None, max_length=30)
+    publico: bool = True
+
+
+class EventoUpdate(BaseModel):
+    """Datos editables de un evento existente en el calendario."""
+
+    titulo: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    tipo: Optional[str] = Field(default=None, min_length=1, max_length=50)
+    fecha_inicio: Optional[datetime] = None
+    fecha_fin: Optional[datetime] = None
+    solicitud_id: Optional[int] = Field(default=None, gt=0)
+    folio: Optional[str] = Field(default=None, max_length=30)
+    publico: Optional[bool] = None
+
+
+class EventoOut(BaseModel):
+    """Salida serializada de un evento o cita del calendario."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    titulo: str
+    tipo: str
+    fecha_inicio: datetime
+    fecha_fin: Optional[datetime] = None
+    solicitud_id: Optional[int] = None
+    folio: Optional[str] = None
+    publico: bool

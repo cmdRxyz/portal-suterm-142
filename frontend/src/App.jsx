@@ -61,7 +61,7 @@ export default function App() {
           <Route path="/buzon" element={<Buzon />} />
           <Route path="/biblioteca" element={<Biblioteca />} />
           <Route path="/secretarias" element={<Secretarias />} />
-          <Route path="/calendario" element={<Calendario />} />
+          <Route path="/calendario" element={<Calendario user={user} />} />
           <Route
             path="/admin"
             element={
