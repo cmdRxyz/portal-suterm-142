@@ -22,8 +22,8 @@
 
 El **Portal SUTERM · Sección 142** centraliza la atención sindical en una sola aplicación web moderna: permite registrar solicitudes y mensajes de buzón con **folios atómicos anuales (`S142-YYYY-NNNNN`)**, consultar su historial de seguimiento, descargar manuales oficiales, visualizar eventos sindicales y administrar expedientes por secretaría.
 
-- **Estado actual (`main`):** Fases **1 a 6** implementadas y operativas (Base de datos PostgreSQL + Alembic, autenticación JWT, solicitudes/folios, biblioteca de archivos, SPA en React y Chatbot Nivel 1 por reglas).
-- **Próximas integraciones:** Fases **7 a 11** preparadas en ramas dedicadas (`feat/fase-*`) para Chatbot RAG, Firma Electrónica persistente, Calendario CRUD, Seguridad/Privacidad avanzada y Despliegue productivo.
+- **Estado actual (`main`):** Fases **1 a 7** implementadas y operativas (Base de datos PostgreSQL + Alembic, autenticación JWT, solicitudes/folios, biblioteca de archivos, SPA en React y Chatbot Nivel 1 + Nivel 2 RAG con Ollama).
+- **Próximas integraciones:** Fases **8 a 11** preparadas en ramas dedicadas (`feat/fase-*`) para Firma Electrónica persistente, Calendario CRUD, Seguridad/Privacidad avanzada y Despliegue productivo.
 
 ---
 
@@ -62,7 +62,7 @@ flowchart LR
 | **Archivos y Biblioteca Digital** | ✅ Operativo | Subida multipart, filtrado por `tipo` y descarga directa | `main` |
 | **Portal SPA React** | ✅ Operativo | 7 rutas, panel `/admin` protegido, consulta de folio y FullCalendar | `main` |
 | **Chatbot Nivel 1 (Reglas)** | ✅ Operativo | Endpoint `/api/chat` con 10 reglas FAQ y fallback local | `main` |
-| **Chatbot Nivel 2 (LLM + RAG)** | 🟡 Pendiente | Indexación de manuales y consultas sobre expedientes | `feat/fase-7-chatbot-rag` |
+| **Chatbot Nivel 2 (LLM + RAG)** | ✅ Operativo | RAG sobre manuales (`tipo="manual"`) y consulta autorizada de folios con Ollama + fallback FAQ | `main` |
 | **Firma Electrónica Cifrada** | 🟡 Pendiente | Persistencia en tabla `firmas`, SHA-256, fecha/hora e IP | `feat/fase-8-firma-electronica` |
 | **Calendario Compartido y Citas** | 🟡 Pendiente | CRUD en tabla `eventos` y vinculación de citas a folios | `feat/fase-9-calendario-citas` |
 | **Seguridad, Privacidad y Métricas** | 🟡 Pendiente | `/api/areas`, `/api/solicitudes/estadisticas`, aislamiento por área y confidencialidad | `feat/fase-10-seguridad-privacidad-roles` |

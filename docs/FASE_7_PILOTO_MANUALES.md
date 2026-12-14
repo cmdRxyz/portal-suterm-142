@@ -1,6 +1,6 @@
 # Fase 7: integración de RAG sobre manuales y folios
 
-**Estado en `feat/fase-7-chatbot-rag`: integración implementada en backend y frontend, probada con pruebas unitarias offline y evaluada localmente contra Ollama (`qwen3-embedding` + `qwen3:0.6b`).**
+**Estado: completada y validada en `main` (`feat/fase-7-chatbot-rag`), probada con 12 pruebas unitarias offline y validada contra PostgreSQL 16 (`suterm_db`) + Ollama (`qwen3-embedding` + `qwen3:0.6b`) usando `ManualCTM.pdf`.**
 
 ## Qué está implementado
 
@@ -18,17 +18,18 @@ Desde `backend/`, con Python 3.12, ejecutar:
 python -B -m unittest discover -s tests -v
 ```
 
-Las pruebas unitarias usan SQLite en memoria y sustitutos deterministas de Ollama (`11` pruebas aprobadas sin requerir red, Docker ni PostgreSQL).
+Las pruebas unitarias usan SQLite en memoria y sustitutos deterministas de Ollama (`12` pruebas aprobadas sin requerir red, Docker ni PostgreSQL).
 
-## Evaluación observada con Ollama local
+## Evaluación observada con PostgreSQL 16 y Ollama local
 
-Con Ollama `0.40.21`, `qwen3-embedding:latest` (4096 dimensiones) y `qwen3:0.6b` sobre pasajes sintéticos en SQLite en memoria:
-- Pregunta cubierta (`¿Qué documentos necesito para la reposición de credencial?`, score `0.6220`): respondió fielmente al pasaje citando `Fuente: manual_credencial.txt`.
-- Pregunta relacionada sin dato en el manual (`¿Cuánto cuesta la reposición de credencial?`, score `0.5680`): respondió `"No encontré esa información en los manuales consultados."` sin inventar costo.
-- Pregunta ajena (`¿Cuál es el presupuesto anual del sindicato?`, score `0.3275`): filtrada por umbral sin invocar generación.
-- Consulta autenticada de folio (`S142-2026-00001`): respondió con estado y revisor verificados en `0.82s`.
+Con PostgreSQL 16 (`suterm_db`), Ollama (`qwen3-embedding:latest` + `qwen3:0.6b`) y el manual sintético `ManualCTM.pdf` (6 páginas, 10,824 caracteres, 18 pasajes registrados con `tipo="manual"`):
+- **Pregunta cubierta** (`¿Cuándo se fundó la CTM y quién fue su primer Secretario General?`): respondió `24 de febrero de 1936` y `Vicente Lombardo Toledano` citando `Fuente: ManualCTM.pdf` (indexación inicial en frío de 18 pasajes: `161.74s`; consultas subsecuentes en caché: `0.71s–1.95s`).
+- **Pregunta relacionada sin dato** (`¿Cuánto cuesta la cuota sindical mensual de la CTM en pesos?`): respondió `"No encontré esa información en los manuales consultados."` (`1.32s`).
+- **Pregunta ajena** (`¿Cuál es la receta para preparar chilaquiles verdes?`): rechazada sin alucinar (`0.89s`).
+- **Regla FAQ del portal** (`¿Cómo puedo registrar un trámite en el portal?`): respondió con la guía de registro (`0.71s`).
+- **Consulta de folio en PostgreSQL**: sin JWT devolvió `HTTP 401`; con usuario `admin` autenticado devolvió `HTTP 200` en `1.69s` citando `Expediente: S142-2026-99999` con estado y revisor verificados.
+- **Hallazgo corregido durante la validación:** `_split_long` en `backend/manual_loader.py` cortaba bloques PDF en espacios a mitad de línea; se ajustó para priorizar saltos de línea (`\n`) con prueba de regresión.
 
-## Pendiente antes de cerrar la fase en `main`
+## Siguientes pasos operativos
 
-1. Cargar los manuales oficiales reales en la biblioteca (`tipo="manual"`) y validar las respuestas con el servidor PostgreSQL del portal.
-2. Actualizar la tabla de estado en [FASES_DESARROLLO.md](FASES_DESARROLLO.md) y [README.md](../README.md) al aprobar el Pull Request hacia `main`.
+- Sustituir el manual sintético (`ManualCTM.pdf`) por los manuales sindicales oficiales definitivos en la biblioteca (`tipo="manual"`).

@@ -114,6 +114,20 @@ class ManualLoaderTest(unittest.TestCase):
             self.assertFalse(any("adjunto" in p.text for p in passages))
             self.assertEqual(chunk_text("   "), [])
 
+    def test_chunk_text_prefers_newline_boundary_over_midline_split(self):
+        lines = [
+            "Concepto, Dato",
+            "Nombre oficial, Confederación de Trabajadores de México",
+            "Secretario General actual, Mtro. Tereso Medina Ramírez",
+            "Lema histórico, «Por una sociedad sin clases»",
+        ]
+        block = "\n".join(lines)
+        chunks = chunk_text(block, max_chars=150, overlap=30)
+        self.assertGreaterEqual(len(chunks), 2)
+        # Ningún fragmento debe cortar una línea clave-valor por la mitad
+        self.assertFalse(chunks[0].endswith("Lema"))
+        self.assertTrue(any("Lema histórico, «Por una sociedad sin clases»" in c for c in chunks))
+
 
 class ChatEndpointRagAndPermissionsTest(unittest.TestCase):
     def setUp(self):
