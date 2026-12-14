@@ -81,11 +81,29 @@ Implementado en `backend/routers/chat.py`, `backend/manual_chat.py`, `backend/ma
 
 ---
 
-## 6. Módulos base y contratos pendientes
+## 6. Firma electrónica cifrada (`/api/firma`)
+
+Implementado en `backend/routers/firma.py` y `backend/signature_crypto.py` (Fase 8).
+
+| Método | Ruta | Auth | Cuerpo / Parámetros | Respuesta |
+|--------|------|------|---------------------|-----------|
+| `GET` | `/api/firma/estado` | No | — | `200` (`{"modulo": "firma", "estado": "activo", "cifrado": "fernet-sha256"}`) |
+| `POST` | `/api/firma` | No | `FirmaCreate` (`solicitud_id`, `imagen_base64` PNG) | `201 FirmaOut` (`id`, `solicitud_id`, `hash_sha256`, `firmado_en`, `ip`) |
+| `GET` | `/api/firma/solicitud/{solicitud_id}` | Bearer JWT | Path: `solicitud_id` | `200 list[FirmaOut]` (respeta permisos por rol, área y confidencialidad) |
+| `GET` | `/api/firma/{firma_id}/verificar` | Bearer JWT | Path: `firma_id` | `200 FirmaVerificacionOut` (`integra`, `hash_esperado`, `hash_actual`, `detalle`) |
+| `GET` | `/api/firma/{firma_id}/imagen` | Bearer JWT | Path: `firma_id` | `200 image/png` descifrada con `Cache-Control: no-store` (`409` si falla integridad) |
+
+**Seguridad e integridad:**
+- Valida formato PNG (cabecera mágica `\x89PNG\r\n\x1a\n` y límite de 2 MB).
+- Calcula `hash_sha256` sobre el PNG original antes de cifrarlo en reposo con Fernet (`SIGNATURE_ENCRYPTION_KEY`) en `STORAGE_DIR/firmas/*.png.enc`.
+- Toda lectura, verificación o descarga exige Bearer JWT y aplica las mismas reglas de aislamiento por rol, `area_id` y `confidencial`.
+
+---
+
+## 7. Módulos base y contratos pendientes
 
 | Módulo | Endpoint existente | Respuesta actual | Fase de implementación |
 |--------|-------------------|------------------|------------------------|
-| **Firma electrónica** | `GET /api/firma/estado` | `{"modulo": "firma", "estado": "pendiente_fase_8"}` | Fase 8 (`feat/fase-8-firma-electronica`) |
 | **Calendario** | `GET /api/calendario/estado` | `{"modulo": "calendario", "estado": "pendiente_fase_9"}` | Fase 9 (`feat/fase-9-calendario-citas`) |
 
 ### Endpoints que el frontend ya consulta con fallback

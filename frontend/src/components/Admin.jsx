@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import api from '../api';
 import { AREAS_DEFAULT, STATE_NAMES } from '../constants';
 
@@ -8,8 +8,17 @@ export default function Admin({ user, adminDemo, onEnableDemo, onOpenLogin }) {
   const [records, setRecords] = useState([]);
   const [responsables, setResponsables] = useState({});
   const [loading, setLoading] = useState(false);
+  const [firmasBySolicitud, setFirmasBySolicitud] = useState({});
+  const objectUrlsRef = useRef([]);
 
   const unlocked = Boolean(user || adminDemo);
+
+  useEffect(() => {
+    const urls = objectUrlsRef.current;
+    return () => {
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, []);
 
   const areaNombre = (areaId) =>
     AREAS_DEFAULT.find((a) => a.id === areaId)?.nombre || `Área ${areaId}`;
@@ -62,6 +71,53 @@ export default function Admin({ user, adminDemo, onEnableDemo, onOpenLogin }) {
       await fetchRecords();
     } catch {
       alert('No se pudo actualizar el estado de la solicitud.');
+    }
+  };
+
+  const handleLoadFirmas = async (solicitudId) => {
+    if (!user) {
+      alert('Inicia sesión con tu cuenta autorizada para consultar y verificar firmas.');
+      return;
+    }
+    setFirmasBySolicitud((prev) => ({
+      ...prev,
+      [solicitudId]: { ...(prev[solicitudId] || {}), loading: true, error: '' },
+    }));
+    try {
+      const { data: firmas } = await api.get(`/firma/solicitud/${solicitudId}`);
+      const enriched = await Promise.all(
+        (Array.isArray(firmas) ? firmas : []).map(async (f) => {
+          let verificacion = null;
+          let imageUrl = null;
+          try {
+            const verRes = await api.get(`/firma/${f.id}/verificar`);
+            verificacion = verRes.data;
+          } catch {
+            verificacion = { integra: false, detalle: 'No se pudo verificar la integridad.' };
+          }
+          if (verificacion?.integra) {
+            try {
+              const imgRes = await api.get(`/firma/${f.id}/imagen`, { responseType: 'blob' });
+              imageUrl = URL.createObjectURL(imgRes.data);
+              objectUrlsRef.current.push(imageUrl);
+            } catch {
+              imageUrl = null;
+            }
+          }
+          return { ...f, verificacion, imageUrl };
+        })
+      );
+      setFirmasBySolicitud((prev) => ({
+        ...prev,
+        [solicitudId]: { loading: false, items: enriched, loaded: true, error: '' },
+      }));
+    } catch (err) {
+      const detail =
+        err?.response?.data?.detail || 'No se pudieron consultar las firmas de esta solicitud.';
+      setFirmasBySolicitud((prev) => ({
+        ...prev,
+        [solicitudId]: { loading: false, items: [], loaded: true, error: detail },
+      }));
     }
   };
 
@@ -160,9 +216,77 @@ export default function Admin({ user, adminDemo, onEnableDemo, onOpenLogin }) {
                         />
                       </div>
                     </div>
-                    <p>
+                    <p style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                       <span className="badge">{r.status}</span>
+                      {user && (
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() => handleLoadFirmas(r.id)}
+                          disabled={Boolean(firmasBySolicitud[r.id]?.loading)}
+                        >
+                          {firmasBySolicitud[r.id]?.loading
+                            ? 'Verificando firma…'
+                            : '✍️ Ver / verificar firma'}
+                        </button>
+                      )}
                     </p>
+                    {firmasBySolicitud[r.id]?.error && (
+                      <p style={{ color: '#b42318', fontSize: 13 }}>
+                        {firmasBySolicitud[r.id].error}
+                      </p>
+                    )}
+                    {firmasBySolicitud[r.id]?.loaded &&
+                      !firmasBySolicitud[r.id]?.error &&
+                      firmasBySolicitud[r.id].items.length === 0 && (
+                        <p style={{ color: 'var(--muted)', fontSize: 13 }}>
+                          Esta solicitud no tiene firma electrónica registrada.
+                        </p>
+                      )}
+                    {firmasBySolicitud[r.id]?.items?.map((f) => (
+                      <div
+                        key={f.id}
+                        className="sig-preview"
+                        style={{ marginTop: 8, alignItems: 'flex-start' }}
+                      >
+                        {f.imageUrl && (
+                          <img src={f.imageUrl} alt={`Firma electrónica #${f.id}`} />
+                        )}
+                        <div style={{ fontSize: 13 }}>
+                          <strong>
+                            {f.verificacion?.integra
+                              ? '✅ Firma íntegra (SHA-256 verificado)'
+                              : '⚠️ Alerta de integridad'}
+                          </strong>
+                          <br />
+                          <small style={{ color: 'var(--muted)' }}>
+                            Fecha: {new Date(f.firmado_en).toLocaleString('es-MX')} · IP:{' '}
+                            {f.ip || 'N/D'}
+                          </small>
+                          <br />
+                          <small style={{ color: 'var(--muted)', wordBreak: 'break-all' }}>
+                            SHA-256: <code>{f.hash_sha256}</code>
+                          </small>
+                          {f.imageUrl && (
+                            <div style={{ marginTop: 6 }}>
+                              <a
+                                href={f.imageUrl}
+                                download={`firma-${r.folio}-${f.id}.png`}
+                                className="secondary"
+                                style={{
+                                  display: 'inline-block',
+                                  padding: '4px 10px',
+                                  textDecoration: 'none',
+                                  fontSize: 12,
+                                }}
+                              >
+                                Descargar PNG
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ))}
             </div>

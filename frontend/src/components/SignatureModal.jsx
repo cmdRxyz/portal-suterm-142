@@ -1,11 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function SignatureModal({ open, onSave, onCancel }) {
   const canvasRef = useRef(null);
   const drawingRef = useRef(false);
+  const hasStrokeRef = useRef(false);
+  const [warning, setWarning] = useState('');
 
   useEffect(() => {
     if (!open) return;
+    hasStrokeRef.current = false;
+    setWarning('');
     const timer = setTimeout(() => {
       const cvs = canvasRef.current;
       if (!cvs) return;
@@ -33,6 +37,8 @@ export default function SignatureModal({ open, onSave, onCancel }) {
     const ctx = cvs.getContext('2d');
     const p = getPos(e);
     drawingRef.current = true;
+    hasStrokeRef.current = true;
+    if (warning) setWarning('');
     ctx.beginPath();
     ctx.moveTo(p.x, p.y);
     e.preventDefault();
@@ -57,11 +63,17 @@ export default function SignatureModal({ open, onSave, onCancel }) {
     if (!cvs) return;
     const ctx = cvs.getContext('2d');
     ctx.clearRect(0, 0, cvs.width, cvs.height);
+    hasStrokeRef.current = false;
+    setWarning('');
   };
 
   const handleSave = () => {
     const cvs = canvasRef.current;
     if (!cvs) return;
+    if (!hasStrokeRef.current) {
+      setWarning('Dibuja tu firma dentro del recuadro antes de aceptar.');
+      return;
+    }
     onSave(cvs.toDataURL('image/png'));
   };
 
@@ -70,9 +82,12 @@ export default function SignatureModal({ open, onSave, onCancel }) {
       <div className="modal">
         <h3>✍️ Firma electrónica</h3>
         <p className="hint">
-          Dibuja tu firma dentro del recuadro. En producción esta firma se cifra y se vincula al
-          folio con fecha, hora e identidad del firmante.
+          Dibuja tu firma dentro del recuadro. Al registrar tu trámite se cifra en el servidor y se
+          vincula al folio con huella SHA-256, fecha/hora e IP de registro.
         </p>
+        {warning && (
+          <p style={{ color: '#b42318', fontSize: 13, marginBottom: 8 }}>{warning}</p>
+        )}
         <canvas
           id="sigCanvas"
           ref={canvasRef}

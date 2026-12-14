@@ -116,3 +116,33 @@ class ArchivoOut(BaseModel):
     nombre: str
     tipo: str
     created_at: datetime
+
+
+class FirmaCreate(BaseModel):
+    """Datos para registrar una firma electrónica PNG en base64 asociada a una solicitud."""
+
+    solicitud_id: int = Field(..., gt=0)
+    imagen_base64: str = Field(..., min_length=1)
+
+
+class FirmaOut(BaseModel):
+    """Metadatos públicos/administrativos de una firma electrónica almacenada."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    solicitud_id: int
+    hash_sha256: str
+    firmado_en: datetime
+    ip: Optional[str] = None
+
+
+class FirmaVerificacionOut(BaseModel):
+    """Resultado de verificación criptográfica de integridad sobre una firma."""
+
+    firma_id: int
+    solicitud_id: int
+    hash_esperado: str
+    hash_actual: Optional[str] = None
+    integra: bool
+    detalle: str
