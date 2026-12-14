@@ -67,9 +67,13 @@ def chunk_text(text: str, max_chars: int = 800, overlap: int = 120) -> list[str]
         while start < length:
             end = min(length, start + max_chars)
             if end < length:
-                space = block.rfind(" ", start + max_chars // 2, end)
-                if space > start:
-                    end = space
+                newline = block.rfind("\n", start + max_chars // 2, end)
+                if newline > start:
+                    end = newline
+                else:
+                    space = block.rfind(" ", start + max_chars // 2, end)
+                    if space > start:
+                        end = space
             piece = block[start:end].strip()
             if piece:
                 parts.append(piece)
