@@ -8,6 +8,7 @@ export default function Buzon() {
   const [description, setDescription] = useState('');
   const [contact, setContact] = useState('');
   const [anon, setAnon] = useState(false);
+  const [confidencial, setConfidencial] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
 
@@ -23,17 +24,19 @@ export default function Buzon() {
         descripcion: description,
         contacto: anon ? null : contact.trim() || null,
         anonima: anon,
+        confidencial,
       });
 
       const areaNombre =
         AREAS_DEFAULT.find((a) => a.id === Number(areaId))?.nombre || `Área ${areaId}`;
 
-      setResult({ folio: data.folio, area: areaNombre });
+      setResult({ folio: data.folio, area: areaNombre, confidencial: Boolean(data.confidencial) });
       setType('');
       setAreaId('');
       setDescription('');
       setContact('');
       setAnon(false);
+      setConfidencial(false);
     } catch (err) {
       setError(
         err?.response?.data?.detail ||
@@ -109,6 +112,15 @@ export default function Buzon() {
                 />{' '}
                 Enviar de forma anónima
               </label>
+              <label className="checkrow" style={{ marginTop: 8 }}>
+                <input
+                  type="checkbox"
+                  name="confidencial"
+                  checked={confidencial}
+                  onChange={(e) => setConfidencial(e.target.checked)}
+                />{' '}
+                Marcar como confidencial (acceso exclusivo Comité de Honor y Justicia)
+              </label>
             </div>
           </div>
           <button className="primary" type="submit">
@@ -124,13 +136,16 @@ export default function Buzon() {
           {result && (
             <div className="notice" style={{ marginTop: 15 }}>
               Mensaje registrado. Folio: <strong>{result.folio}</strong> · Área: {result.area}
+              {result.confidencial && ' · 🔒 Marcado como confidencial'}
             </div>
           )}
         </div>
         <p className="notice">
-          <strong>Privacidad:</strong> este prototipo no ofrece anonimato ni manejo seguro de
-          expedientes. En la versión de producción se definirán avisos de privacidad, controles de
-          acceso y canales restringidos para asuntos sensibles.
+          <strong>Aviso de privacidad:</strong> Si activas <em>Enviar de forma anónima</em>, el
+          servidor descarta tus datos de contacto antes de guardar el expediente. Los asuntos
+          marcados como <em>confidenciales</em> o dirigidos al Comité de Honor y Justicia quedan
+          aislados del resto de las secretarías y su contenido no se expone en la consulta pública
+          por folio.
         </p>
       </div>
     </section>

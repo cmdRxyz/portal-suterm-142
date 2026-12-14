@@ -22,8 +22,8 @@
 
 El **Portal SUTERM · Sección 142** centraliza la atención sindical en una sola aplicación web moderna: permite registrar solicitudes y mensajes de buzón con **folios atómicos anuales (`S142-YYYY-NNNNN`)**, consultar su historial de seguimiento, descargar manuales oficiales, visualizar eventos sindicales y administrar expedientes por secretaría.
 
-- **Estado actual (`main`):** Fases **1 a 7** implementadas y operativas (Base de datos PostgreSQL + Alembic, autenticación JWT, solicitudes/folios, biblioteca de archivos, SPA en React y Chatbot Nivel 1 + Nivel 2 RAG con Ollama).
-- **Próximas integraciones:** Fases **8 a 11** preparadas en ramas dedicadas (`feat/fase-*`) para Firma Electrónica persistente, Calendario CRUD, Seguridad/Privacidad avanzada y Despliegue productivo.
+- **Estado actual (`main`):** Fases **1 a 10** implementadas y operativas (PostgreSQL + Alembic, JWT/roles, solicitudes/folios, biblioteca, SPA React, Chatbot RAG con Ollama, Firma Electrónica cifrada, Calendario/citas por folio, aislamiento por área/confidencialidad, métricas y notificaciones).
+- **Próxima integración:** **Fase 11** en `feat/fase-11-despliegue-produccion` (Docker multi-servicio, Nginx, respaldo de volúmenes y CI/CD).
 
 ---
 
@@ -65,7 +65,7 @@ flowchart LR
 | **Chatbot Nivel 2 (LLM + RAG)** | ✅ Operativo | RAG sobre manuales (`tipo="manual"`) y consulta autorizada de folios con Ollama + fallback FAQ | `main` |
 | **Firma Electrónica Cifrada** | ✅ Operativo | Cifrado Fernet en reposo, SHA-256, fecha/hora, IP, verificación y visor en `/admin` | `main` |
 | **Calendario Compartido y Citas** | ✅ Operativo | CRUD en tabla `eventos`, visibilidad público/privado y citas ligadas a folios | `main` |
-| **Seguridad, Privacidad y Métricas** | 🟡 Pendiente | `/api/areas`, `/api/solicitudes/estadisticas`, aislamiento por área y confidencialidad | `feat/fase-10-seguridad-privacidad-roles` |
+| **Seguridad, Privacidad y Métricas** | ✅ Operativo | `/api/areas`, `/api/solicitudes/estadisticas`, `/api/notificaciones`, aislamiento por área/rol y confidencialidad | `main` |
 | **Despliegue Productivo** | 🟡 Pendiente | Docker multi-servicio, Nginx, S3/MinIO y CI/CD | `feat/fase-11-despliegue-produccion` |
 
 ---

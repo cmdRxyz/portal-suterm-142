@@ -65,7 +65,7 @@ export default function App() {
           <Route
             path="/admin"
             element={
-              <RutaPrivada roles={['admin']}>
+              <RutaPrivada roles={['admin', 'secretaria', 'comite', 'honor']}>
                 <Admin
                   user={user}
                   adminDemo={adminDemo}

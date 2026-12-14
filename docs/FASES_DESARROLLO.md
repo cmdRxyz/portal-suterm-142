@@ -16,7 +16,7 @@ flowchart LR
     F6 --> F7["Fase 7: Chatbot Inteligente RAG (Completada)"]
     F6 --> F8["Fase 8: Firma Electronica (Completada)"]
     F6 --> F9["Fase 9: Calendario y Citas (Completada)"]
-    F7 --> F10["Fase 10: Seguridad y Privacidad (Branch)"]
+    F7 --> F10["Fase 10: Seguridad y Privacidad (Completada)"]
     F8 --> F10
     F9 --> F10
     F10 --> F11["Fase 11: Despliegue Produccion (Branch)"]
@@ -37,7 +37,7 @@ flowchart LR
 | **Fase 7** | Asistente Virtual Inteligente (LLM + RAG) | ✅ Completada | `main` | `backend/routers/chat.py`, `backend/manual_chat.py`, `backend/manual_loader.py`, `backend/ollama_client.py`, `ChatWidget.jsx` |
 | **Fase 8** | Firma Electrónica Persistente y Cifrada | ✅ Completada | `main` | `backend/routers/firma.py`, `backend/signature_crypto.py`, `backend/tests/test_firma.py`, `SignatureModal.jsx`, `Tramites.jsx`, `Admin.jsx` |
 | **Fase 9** | Calendario Compartido y Citas por Folio | ✅ Completada | `main` | `backend/routers/calendario.py`, `backend/tests/test_calendario.py`, `Calendario.jsx` |
-| **Fase 10** | Privacidad, Permisos por Área, Métricas y Alertas | 🟡 Planificada | `feat/fase-10-seguridad-privacidad-roles` | Endpoints faltantes en `Inicio.jsx`, `Secretarias.jsx`, `Admin.jsx`, `Buzon.jsx`, `Header.jsx` |
+| **Fase 10** | Privacidad, Permisos por Área, Métricas y Alertas | ✅ Completada | `main` | `backend/routers/areas.py`, `backend/routers/notificaciones.py`, `backend/routers/solicitudes.py`, `Header.jsx`, `Buzon.jsx`, `App.jsx` |
 | **Fase 11** | Contenerización Completa y Despliegue en Producción | 🟡 Planificada | `feat/fase-11-despliegue-produccion` | Nota en `docker-compose.yml` y orígenes CORS en `backend/main.py` |
 
 ---
