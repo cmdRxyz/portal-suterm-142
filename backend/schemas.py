@@ -49,6 +49,7 @@ class SolicitudCreate(BaseModel):
     descripcion: str = Field(..., min_length=1)
     contacto: Optional[str] = Field(default=None, max_length=255)
     anonima: bool = False
+    confidencial: bool = False
 
 
 class SolicitudUpdate(BaseModel):
@@ -59,6 +60,7 @@ class SolicitudUpdate(BaseModel):
     descripcion: Optional[str] = Field(default=None, min_length=1)
     contacto: Optional[str] = Field(default=None, max_length=255)
     anonima: Optional[bool] = None
+    confidencial: Optional[bool] = None
 
 
 class CambioEstado(BaseModel):
@@ -95,6 +97,7 @@ class SolicitudOut(BaseModel):
     contacto: Optional[str] = None
     status: str
     anonima: bool
+    confidencial: bool = False
     user_id: Optional[int] = None
     created_at: datetime
     updated_at: datetime
@@ -104,6 +107,53 @@ class SolicitudDetalleOut(SolicitudOut):
     """Salida detallada de una solicitud con su historial de estados."""
 
     historial: list[EstadoHistorialOut] = []
+
+
+class SolicitudFolioPublicoOut(BaseModel):
+    """Consulta pública acotada por folio sin exponer datos de contacto ni identidad."""
+
+    id: int
+    folio: str
+    tipo: str
+    area_id: int
+    descripcion: str
+    status: str
+    anonima: bool
+    confidencial: bool = False
+    created_at: datetime
+    updated_at: datetime
+    historial: list[EstadoHistorialOut] = []
+
+
+class AreaOut(BaseModel):
+    """Catálogo público de áreas y secretarías sindicales."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    nombre: str
+    descripcion: Optional[str] = None
+
+
+class EstadisticasOut(BaseModel):
+    """Métricas agregadas de solicitudes sin exponer datos personales."""
+
+    total: int
+    pendientes: int
+    resueltas: int
+    areas_activas: int
+    por_estado: dict[str, int] = {}
+
+
+class NotificacionOut(BaseModel):
+    """Notificación operativa o aviso próximo del calendario."""
+
+    id: str
+    tipo: str
+    titulo: str
+    detalle: str
+    fecha: datetime
+    folio: Optional[str] = None
 
 
 class ArchivoOut(BaseModel):

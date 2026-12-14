@@ -43,13 +43,21 @@ Implementado en `backend/routers/solicitudes.py`.
 
 | Método | Ruta | Auth | Parámetros / Cuerpo | Respuesta |
 |--------|------|------|---------------------|-----------|
-| `POST` | `/api/solicitudes` | No | `SolicitudCreate` (`tipo`, `area_id`, `descripcion`, `contacto?`, `anonima`) | `201 SolicitudOut` (incluye `folio` generado) |
-| `GET` | `/api/solicitudes` | No | Query opcionales: `area_id`, `status`, `tipo` | `200 list[SolicitudOut]` ordenadas por `created_at DESC` |
-| `GET` | `/api/solicitudes/folio/{folio}` | No | Path: `folio` (ej. `S142-2026-00001`) | `200 SolicitudDetalleOut` (incluye `historial`) |
-| `GET` | `/api/solicitudes/{solicitud_id}` | No | Path: `solicitud_id` | `200 SolicitudDetalleOut` |
-| `PUT` | `/api/solicitudes/{solicitud_id}` | Bearer JWT | `SolicitudUpdate` (campos opcionales) | `200 SolicitudOut` |
-| `PATCH` | `/api/solicitudes/{solicitud_id}/estado` | Bearer JWT | `CambioEstado` (`estado`, `responsable?`, `comentario?`) | `200 SolicitudDetalleOut` (agrega fila a `estados_historial`) |
-| `DELETE` | `/api/solicitudes/{solicitud_id}` | Bearer JWT | Path: `solicitud_id` | `204 No Content` |
+| `POST` | `/api/solicitudes` | Opcional | `SolicitudCreate` (`tipo`, `area_id`, `descripcion`, `contacto?`, `anonima`, `confidencial`) | `201 SolicitudOut` (descarta `contacto` si `anonima=true`; marca `confidencial=true` para Honor y Justicia) |
+| `GET` | `/api/solicitudes/estadisticas` | No | — | `200 EstadisticasOut` (`total`, `pendientes`, `resueltas`, `areas_activas`, `por_estado`) sin datos personales |
+| `GET` | `/api/solicitudes` | Bearer JWT | Query opcionales: `area_id`, `status`, `tipo` | `200 list[SolicitudOut]` filtradas por rol, `area_id` y `confidencial` |
+| `GET` | `/api/solicitudes/folio/{folio}` | Opcional | Path: `folio` (ej. `S142-2026-00001`) | `200 SolicitudFolioPublicoOut` (sin `contacto`; enmascara `descripcion` confidencial sin JWT autorizado) |
+| `GET` | `/api/solicitudes/{solicitud_id}` | Bearer JWT | Path: `solicitud_id` | `200 SolicitudDetalleOut` (`403` fuera de ámbito) |
+| `PUT` | `/api/solicitudes/{solicitud_id}` | Bearer JWT | `SolicitudUpdate` (campos opcionales) | `200 SolicitudOut` (`403` fuera de ámbito) |
+| `PATCH` | `/api/solicitudes/{solicitud_id}/estado` | Bearer JWT | `CambioEstado` (`estado`, `responsable?`, `comentario?`) | `200 SolicitudDetalleOut` (`403` fuera de ámbito) |
+| `DELETE` | `/api/solicitudes/{solicitud_id}` | Bearer JWT | Path: `solicitud_id` | `204 No Content` (`403` fuera de ámbito) |
+
+### Catálogo de áreas y notificaciones (Fase 10)
+
+| Método | Ruta | Auth | Descripción | Respuesta |
+|--------|------|------|-------------|-----------|
+| `GET` | `/api/areas` | No | Catálogo de áreas sindicales (`backend/routers/areas.py`) | `200 list[AreaOut]` |
+| `GET` | `/api/notificaciones` | Opcional | Próximos eventos públicos y pendientes autorizados por rol/área (`backend/routers/notificaciones.py`) | `200 list[NotificacionOut]` |
 
 ---
 
@@ -94,6 +102,4 @@ El cliente React realiza llamadas preparatorias a rutas que se completarán en f
 
 | Llamada desde frontend | Componente | Comportamiento actual de respaldo | Fase objetivo |
 |------------------------|------------|-----------------------------------|---------------|
-| `GET /api/solicitudes/estadisticas` | `Inicio.jsx` | Recalcula totales desde `GET /api/solicitudes` | Fase 10 |
-| `GET /api/areas` | `Secretarias.jsx` | Muestra `AREAS_DEFAULT` (`frontend/src/constants.js`) | Fase 10 |
 | `GET /api/calendario` | `Calendario.jsx` | Muestra eventos de ejemplo del mes en curso | Fase 9 |

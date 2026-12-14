@@ -65,7 +65,7 @@ flowchart LR
 | **Chatbot Nivel 2 (LLM + RAG)** | 🟡 Pendiente | Indexación de manuales y consultas sobre expedientes | `feat/fase-7-chatbot-rag` |
 | **Firma Electrónica Cifrada** | 🟡 Pendiente | Persistencia en tabla `firmas`, SHA-256, fecha/hora e IP | `feat/fase-8-firma-electronica` |
 | **Calendario Compartido y Citas** | 🟡 Pendiente | CRUD en tabla `eventos` y vinculación de citas a folios | `feat/fase-9-calendario-citas` |
-| **Seguridad, Privacidad y Métricas** | 🟡 Pendiente | `/api/areas`, `/api/solicitudes/estadisticas`, aislamiento por área y confidencialidad | `feat/fase-10-seguridad-privacidad-roles` |
+| **Seguridad, Privacidad y Métricas** | ✅ Operativo | `/api/areas`, `/api/solicitudes/estadisticas`, `/api/notificaciones`, aislamiento por área/rol y confidencialidad | `feat/fase-10-seguridad-privacidad-roles` |
 | **Despliegue Productivo** | 🟡 Pendiente | Docker multi-servicio, Nginx, S3/MinIO y CI/CD | `feat/fase-11-despliegue-produccion` |
 
 ---

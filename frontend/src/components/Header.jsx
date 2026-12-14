@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import api from '../api';
 import { AREAS_DEFAULT } from '../constants';
 
@@ -9,7 +9,9 @@ const PUBLIC_ROLES = [
 ];
 
 export default function Header({ user, onLoginSuccess, onLogout, loginOpen, setLoginOpen }) {
-  const [bellCount, setBellCount] = useState(2);
+  const [notifications, setNotifications] = useState([]);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifSeen, setNotifSeen] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -22,11 +24,29 @@ export default function Header({ user, onLoginSuccess, onLogout, loginOpen, setL
   const [regError, setRegError] = useState('');
   const [regSuccess, setRegSuccess] = useState('');
 
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/notificaciones')
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) {
+          setNotifications(data);
+          setNotifSeen(false);
+        }
+      })
+      .catch(() => {
+        if (active) setNotifications([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const bellCount = notifSeen ? 0 : notifications.length;
+
   const handleBellClick = () => {
-    setBellCount(0);
-    alert(
-      `🔔 Notificaciones (demostración):\n• Solicitud S142-${new Date().getFullYear()}-00002 requiere información\n• Asamblea general el próximo jueves 10:00 h`
-    );
+    setNotifSeen(true);
+    setNotifOpen(true);
   };
 
   const handleLoginBtn = () => {
@@ -58,7 +78,6 @@ export default function Header({ user, onLoginSuccess, onLogout, loginOpen, setL
           role: data.role || 'secretaria',
           area_id: data.area_id ?? null,
         });
-        setBellCount(0);
         setLoginOpen(false);
         setUsername('');
         setPassword('');
@@ -167,6 +186,40 @@ export default function Header({ user, onLoginSuccess, onLogout, loginOpen, setL
               </button>
             </div>
           </form>
+        </div>
+      </div>
+
+      <div className={`modal-back ${notifOpen ? 'open' : ''}`} id="notifModal">
+        <div className="modal">
+          <h3>🔔 Notificaciones</h3>
+          <p className="hint">
+            {user
+              ? 'Solicitudes activas asignadas a tu ámbito de permisos y próximos eventos.'
+              : 'Próximas actividades públicas del calendario sindical.'}
+          </p>
+          {notifications.length === 0 ? (
+            <p className="empty">No hay notificaciones pendientes por el momento.</p>
+          ) : (
+            <div className="list" style={{ maxHeight: 280, overflowY: 'auto', marginBottom: 12 }}>
+              {notifications.map((n) => (
+                <div className="item" key={n.id}>
+                  <strong>{n.titulo}</strong>
+                  <small>
+                    {n.detalle} · {new Date(n.fecha).toLocaleString('es-MX')}
+                  </small>
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button
+              className="secondary"
+              type="button"
+              onClick={() => setNotifOpen(false)}
+            >
+              Cerrar
+            </button>
+          </div>
         </div>
       </div>
 
