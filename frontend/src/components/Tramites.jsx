@@ -52,6 +52,22 @@ export default function Tramites() {
         uploadedName = uploadRes.data?.nombre || file.name;
       }
 
+      let firmaInfo = null;
+      let firmaWarning = '';
+      if (sigData) {
+        try {
+          const firmaRes = await api.post('/firma', {
+            solicitud_id: data.id,
+            imagen_base64: sigData,
+          });
+          firmaInfo = firmaRes.data;
+        } catch (firmaErr) {
+          firmaWarning =
+            firmaErr?.response?.data?.detail ||
+            'La solicitud se registró, pero no se pudo guardar la firma electrónica.';
+        }
+      }
+
       const areaNombre =
         AREAS_DEFAULT.find((a) => a.id === Number(areaId))?.nombre || `Área ${areaId}`;
 
@@ -60,6 +76,8 @@ export default function Tramites() {
         area: areaNombre,
         status: data.status,
         hasSignature: Boolean(sigData),
+        firmaHash: firmaInfo?.hash_sha256 || null,
+        firmaWarning,
         uploadedName,
       });
 
@@ -181,7 +199,7 @@ export default function Tramites() {
                   <strong>Firma capturada</strong>
                   <br />
                   <small style={{ color: 'var(--muted)' }}>
-                    Se adjuntará al folio generado (envío al servidor en Fase 8)
+                    Se cifrará y vinculará automáticamente al folio generado con huella SHA-256
                   </small>
                 </div>
               </div>
@@ -212,10 +230,17 @@ export default function Tramites() {
                   📎 Archivo adjunto guardado: {result.uploadedName}
                 </>
               )}
-              {result.hasSignature && (
+              {result.firmaHash && (
                 <>
                   <br />
-                  ✍️ Firma digital capturada (se almacenará en Fase 8)
+                  ✍️ Firma electrónica cifrada y registrada · SHA-256:{' '}
+                  <code>{result.firmaHash.slice(0, 16)}…</code>
+                </>
+              )}
+              {result.firmaWarning && (
+                <>
+                  <br />
+                  ⚠️ {result.firmaWarning}
                 </>
               )}
               <br />

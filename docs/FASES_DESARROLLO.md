@@ -14,7 +14,7 @@ flowchart LR
     F4 --> F5["Fase 5: Frontend React SPA (Completada)"]
     F5 --> F6["Fase 6: Chatbot Nivel 1 (Completada)"]
     F6 --> F7["Fase 7: Chatbot Inteligente RAG (Completada)"]
-    F6 --> F8["Fase 8: Firma Electronica (Branch)"]
+    F6 --> F8["Fase 8: Firma Electronica (Completada)"]
     F6 --> F9["Fase 9: Calendario y Citas (Branch)"]
     F7 --> F10["Fase 10: Seguridad y Privacidad (Branch)"]
     F8 --> F10
@@ -35,7 +35,7 @@ flowchart LR
 | **Fase 5** | Frontend React + Vite y Vistas Modulares | ✅ Completada | `main` | `frontend/src/App.jsx`, `frontend/src/components/*` |
 | **Fase 6** | Chatbot Nivel 1 (Motor de Reglas FAQ) | ✅ Completada | `main` | `backend/routers/chat.py`, `frontend/src/components/ChatWidget.jsx` |
 | **Fase 7** | Asistente Virtual Inteligente (LLM + RAG) | ✅ Completada | `main` | `backend/routers/chat.py`, `backend/manual_chat.py`, `backend/manual_loader.py`, `backend/ollama_client.py`, `ChatWidget.jsx` |
-| **Fase 8** | Firma Electrónica Persistente y Cifrada | 🟡 Planificada | `feat/fase-8-firma-electronica` | Stub `backend/routers/firma.py`, tabla `firmas`, `SignatureModal.jsx` |
+| **Fase 8** | Firma Electrónica Persistente y Cifrada | ✅ Completada | `main` | `backend/routers/firma.py`, `backend/signature_crypto.py`, `backend/tests/test_firma.py`, `SignatureModal.jsx`, `Tramites.jsx`, `Admin.jsx` |
 | **Fase 9** | Calendario Compartido y Citas por Folio | 🟡 Planificada | `feat/fase-9-calendario-citas` | Stub `backend/routers/calendario.py`, tabla `eventos`, `Calendario.jsx` |
 | **Fase 10** | Privacidad, Permisos por Área, Métricas y Alertas | 🟡 Planificada | `feat/fase-10-seguridad-privacidad-roles` | Endpoints faltantes en `Inicio.jsx`, `Secretarias.jsx`, `Admin.jsx`, `Buzon.jsx`, `Header.jsx` |
 | **Fase 11** | Contenerización Completa y Despliegue en Producción | 🟡 Planificada | `feat/fase-11-despliegue-produccion` | Nota en `docker-compose.yml` y orígenes CORS en `backend/main.py` |

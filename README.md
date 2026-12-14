@@ -63,7 +63,7 @@ flowchart LR
 | **Portal SPA React** | ✅ Operativo | 7 rutas, panel `/admin` protegido, consulta de folio y FullCalendar | `main` |
 | **Chatbot Nivel 1 (Reglas)** | ✅ Operativo | Endpoint `/api/chat` con 10 reglas FAQ y fallback local | `main` |
 | **Chatbot Nivel 2 (LLM + RAG)** | ✅ Operativo | RAG sobre manuales (`tipo="manual"`) y consulta autorizada de folios con Ollama + fallback FAQ | `main` |
-| **Firma Electrónica Cifrada** | 🟡 Pendiente | Persistencia en tabla `firmas`, SHA-256, fecha/hora e IP | `feat/fase-8-firma-electronica` |
+| **Firma Electrónica Cifrada** | ✅ Operativo | Cifrado Fernet en reposo, SHA-256, fecha/hora, IP, verificación y visor en `/admin` | `main` |
 | **Calendario Compartido y Citas** | 🟡 Pendiente | CRUD en tabla `eventos` y vinculación de citas a folios | `feat/fase-9-calendario-citas` |
 | **Seguridad, Privacidad y Métricas** | 🟡 Pendiente | `/api/areas`, `/api/solicitudes/estadisticas`, aislamiento por área y confidencialidad | `feat/fase-10-seguridad-privacidad-roles` |
 | **Despliegue Productivo** | 🟡 Pendiente | Docker multi-servicio, Nginx, S3/MinIO y CI/CD | `feat/fase-11-despliegue-produccion` |
