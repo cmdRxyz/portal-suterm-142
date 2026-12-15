@@ -42,7 +42,12 @@ class ManualChat:
             return ("no_match", missing)
         try:
             if self._index is None:
-                self._index = [(p, _unit(self.model.embed(p.text))) for p in self.manuals]
+                embed_many = getattr(self.model, "embed_many", None)
+                if callable(embed_many):
+                    vectors = embed_many([p.text for p in self.manuals])
+                    self._index = [(p, _unit(vec)) for p, vec in zip(self.manuals, vectors, strict=True)]
+                else:
+                    self._index = [(p, _unit(self.model.embed(p.text))) for p in self.manuals]
             query = _unit(self.model.embed(question))
             if not query:
                 return ("no_match", missing)

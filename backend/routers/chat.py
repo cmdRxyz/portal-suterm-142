@@ -8,12 +8,13 @@ from sqlalchemy.orm import Session, joinedload
 from database import get_db
 from manual_loader import ManualIndexManager
 from models import Solicitud, User
-from ollama_client import OllamaLocalModel
+from ollama_client import OllamaConfig, OllamaLocalModel
 from routers.auth import get_optional_current_user
 
 router = APIRouter()
 
 _manual_index = ManualIndexManager()
+_local_model: OllamaLocalModel | None = None
 
 
 class Mensaje(BaseModel):
@@ -84,8 +85,12 @@ def responder_con_reglas(texto: str) -> str:
 
 
 def get_local_model() -> OllamaLocalModel:
-    """Proveedor por defecto del cliente local de Ollama."""
-    return OllamaLocalModel()
+    """Proveedor singleton del cliente local de Ollama para conservar la caché de embeddings."""
+    global _local_model
+    config = OllamaConfig.from_env()
+    if _local_model is None or _local_model.config != config:
+        _local_model = OllamaLocalModel(config=config)
+    return _local_model
 
 
 def get_manual_index() -> ManualIndexManager:

@@ -72,27 +72,31 @@ export default function ChatWidget() {
   const sendUser = async (raw) => {
     const clean = raw.trim();
     const folioTrimmed = folio.trim();
-    if (!clean) return;
+    if (!clean || typing) return;
     const label = folioTrimmed ? `[${folioTrimmed}] ${clean}` : clean;
     setMessages((prev) => [...prev, { cls: 'user', txt: label }]);
     setText('');
+    setTyping(true);
 
     try {
       const payload = folioTrimmed ? { texto: clean, folio: folioTrimmed } : { texto: clean };
       const { data } = await api.post('/chat', payload);
       if (data?.respuesta) {
-        botSay(data.respuesta);
+        setMessages((prev) => [...prev, { cls: 'bot', txt: data.respuesta }]);
         return;
       }
+      setMessages((prev) => [...prev, { cls: 'bot', txt: localBotReply(clean) }]);
     } catch (err) {
       const status = err?.response?.status;
       const detail = err?.response?.data?.detail;
       if (status && status < 500 && typeof detail === 'string' && detail.trim()) {
-        botSay(detail);
+        setMessages((prev) => [...prev, { cls: 'bot', txt: detail }]);
         return;
       }
+      setMessages((prev) => [...prev, { cls: 'bot', txt: localBotReply(clean) }]);
+    } finally {
+      setTyping(false);
     }
-    botSay(localBotReply(clean));
   };
 
   return (

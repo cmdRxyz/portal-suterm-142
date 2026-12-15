@@ -131,6 +131,30 @@ class OllamaLocalModel:
         embedding = data.get("embedding") or []
         return [float(x) for x in embedding]
 
+    def embed_many(self, texts: Sequence[str], batch_size: int = 2) -> list[Sequence[float]]:
+        """Genera embeddings en lotes pequeños vía /api/embed para evitar timeouts en VRAM limitada."""
+        if not texts:
+            return []
+        results: list[Sequence[float]] = []
+        step = max(1, batch_size)
+        for start in range(0, len(texts), step):
+            batch = list(texts[start : start + step])
+            try:
+                data = self._post(
+                    "/api/embed",
+                    {"model": self.config.embed_model, "input": batch},
+                )
+                embeddings = data.get("embeddings") or []
+                if len(embeddings) == len(batch) and all(isinstance(v, list) for v in embeddings):
+                    results.extend([[float(x) for x in vec] for vec in embeddings])
+                    continue
+            except HTTPError as exc:
+                exc.close()
+                if exc.code != 404:
+                    raise ConnectionError(f"Ollama respondió HTTP {exc.code} en /api/embed") from exc
+            results.extend(self.embed(text) for text in batch)
+        return results
+
     def _chat(self, system_prompt: str, user_prompt: str) -> str:
         try:
             data = self._post(
