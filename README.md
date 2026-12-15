@@ -27,6 +27,26 @@ El **Portal SUTERM · Sección 142** centraliza la atención sindical en una sol
 
 ---
 
+## Capturas de pantalla del portal
+
+Capturas reales ejecutadas en vivo contra **PostgreSQL 16 + FastAPI + React/Vite** con datos sintéticos de demostración:
+
+### Inicio, métricas en tiempo real y consulta de folio
+![Inicio del Portal SUTERM 142](docs/screenshots/01-inicio.png)
+
+### Registro de trámites con adjunto y firma electrónica cifrada
+![Registro de trámites](docs/screenshots/02-tramites.png)
+
+### Calendario compartido y citas ligadas a folios
+![Calendario de actividades y citas](docs/screenshots/03-calendario.png)
+
+### Biblioteca digital (manuales oficiales) y Directorio de secretarías
+| Biblioteca digital | Directorio de las ocho áreas |
+|--------------------|------------------------------|
+| ![Biblioteca digital](docs/screenshots/04-biblioteca.png) | ![Directorio de secretarías](docs/screenshots/05-secretarias.png) |
+
+---
+
 ## Documentación del proyecto
 
 | Documento | Contenido |

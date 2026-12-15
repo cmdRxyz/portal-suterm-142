@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import interactionPlugin from '@fullcalendar/interaction';
+import dayGridPlugin from '@fullcalendar/react/daygrid';
+import interactionPlugin from '@fullcalendar/react/interaction';
+import '@fullcalendar/react/skeleton.css';
+import '@fullcalendar/react/themes/classic/theme.css';
+import '@fullcalendar/react/themes/classic/palette.css';
 import api from '../api';
 
 function buildSampleEvents() {
@@ -171,9 +174,6 @@ export default function Calendario({ user }) {
             left: 'prev,today,next',
             center: 'title',
             right: '',
-          }}
-          buttonText={{
-            today: 'Hoy',
           }}
           events={events}
           eventClick={(info) => {
