@@ -221,4 +221,12 @@ def conversar(
         regla = responder_con_reglas_coincidentes(m.texto)
         if regla is not None:
             return {"respuesta": regla}
+        answer_general = getattr(model, "answer_general", None)
+        if callable(answer_general):
+            try:
+                respuesta_general = answer_general(m.texto)
+                if respuesta_general and respuesta_general.strip():
+                    return {"respuesta": respuesta_general.strip()}
+            except (ConnectionError, TimeoutError):
+                pass
     return resultado

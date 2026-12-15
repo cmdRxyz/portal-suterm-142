@@ -8,22 +8,17 @@ from typing import Callable, Sequence
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from assistant_persona import (
+    FOLIO_SYSTEM_PROMPT,
+    MANUAL_SYSTEM_PROMPT,
+    PORTAL_GENERAL_SYSTEM_PROMPT,
+)
+
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
-_MANUAL_SYSTEM_PROMPT = (
-    "Eres el asistente documental del Portal SUTERM Sección 142. "
-    "Responde en español de forma clara y breve usando ÚNICAMENTE la información "
-    "del fragmento del manual proporcionado. Si el fragmento no contiene la respuesta "
-    "exacta a la pregunta, responde únicamente: NO_DISPONIBLE. "
-    "No inventes requisitos, costos, fechas ni pasos."
-)
-
-_FOLIO_SYSTEM_PROMPT = (
-    "Eres el asistente de seguimiento del Portal SUTERM Sección 142. "
-    "Responde en español de forma clara y breve usando ÚNICAMENTE los datos verificados "
-    "del expediente proporcionado. Si algún dato solicitado no consta en el expediente, "
-    "indícalo con claridad sin inventar información."
-)
+_MANUAL_SYSTEM_PROMPT = MANUAL_SYSTEM_PROMPT
+_FOLIO_SYSTEM_PROMPT = FOLIO_SYSTEM_PROMPT
+_GENERAL_SYSTEM_PROMPT = PORTAL_GENERAL_SYSTEM_PROMPT
 
 
 @dataclass(frozen=True)
@@ -192,5 +187,13 @@ class OllamaLocalModel:
         content = self._chat(
             _FOLIO_SYSTEM_PROMPT,
             f"Datos del expediente:\n{folio_context}\n\nPregunta:\n{question}",
+        )
+        return content or None
+
+    def answer_general(self, question: str) -> str | None:
+        """Responde preguntas generales bajo la persona y reglas institucionales de CTM."""
+        content = self._chat(
+            _GENERAL_SYSTEM_PROMPT,
+            f"Consulta del usuario:\n{question}",
         )
         return content or None
