@@ -28,7 +28,24 @@ REGLAS: list[tuple[tuple[str, ...], str]] = [
         f"Cada solicitud genera un folio como S142-{datetime.now(timezone.utc).year}-00001. Consúltalo en Inicio → Consulta tu folio.",
     ),
     (
-        ("trámite", "tramite", "solicitud", "registro", "registrar"),
+        (
+            "registrarme",
+            "registrarse",
+            "crear cuenta",
+            "nueva cuenta",
+            "mi cuenta",
+            "registro en el portal",
+            "registrar en el portal",
+            "iniciar sesión",
+            "iniciar sesion",
+            "contraseña",
+            "contrasena",
+            "usuario",
+        ),
+        "Para registrarte en el portal, presiona el botón “📝 Registrarse” en la esquina superior derecha, elige tu usuario, contraseña, rol (Secretaría, Comité u Honor y Justicia) y área. Después podrás entrar desde “👤 Iniciar sesión”.",
+    ),
+    (
+        ("trámite", "tramite", "solicitud", "generar folio"),
         "Entra a Trámites → llena el formulario con tipo, secretaría destino y descripción → presiona “Registrar y generar folio”. Recibirás un folio para dar seguimiento.",
     ),
     (

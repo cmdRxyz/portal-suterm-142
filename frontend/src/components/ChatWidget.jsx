@@ -14,7 +14,20 @@ function localBotReply(texto) {
   if (q.includes('folio')) {
     return `Cada solicitud genera un folio único como S142-${year}-00001. Úsalo en la sección Inicio → “Consulta tu folio” para ver su estado.`;
   }
-  if (q.includes('trámite') || q.includes('tramite') || q.includes('solicitud') || q.includes('registro')) {
+  if (
+    q.includes('registrarme') ||
+    q.includes('registrarse') ||
+    q.includes('crear cuenta') ||
+    q.includes('nueva cuenta') ||
+    q.includes('mi cuenta') ||
+    q.includes('registro en el portal') ||
+    q.includes('registrar en el portal') ||
+    q.includes('iniciar sesión') ||
+    q.includes('iniciar sesion')
+  ) {
+    return 'Para registrarte en el portal, presiona “📝 Registrarse” en la esquina superior derecha, ingresa tu usuario, contraseña, rol y área, y luego inicia sesión.';
+  }
+  if (q.includes('trámite') || q.includes('tramite') || q.includes('solicitud')) {
     return 'Entra a Trámites → llena el formulario con tipo, secretaría destino y descripción → presiona “Registrar y generar folio”. Recibirás un folio para dar seguimiento.';
   }
   if (q.includes('firma') || q.includes('firmar')) {
@@ -41,6 +54,7 @@ export default function ChatWidget() {
   const [typing, setTyping] = useState(false);
   const [text, setText] = useState('');
   const [folio, setFolio] = useState('');
+  const [showChips, setShowChips] = useState(false);
   const bodyRef = useRef(null);
   const initializedRef = useRef(false);
 
@@ -128,12 +142,50 @@ export default function ChatWidget() {
           ))}
           {typing && <div className="msg bot typing">Escribiendo…</div>}
         </div>
-        <div className="chips" id="chips">
-          {QUICK_CHIPS.map((q) => (
-            <button className="chip" key={q} type="button" onClick={() => sendUser(q)}>
-              {q}
-            </button>
-          ))}
+        <div
+          style={{
+            borderTop: '1px solid var(--line)',
+            background: '#fff',
+          }}
+        >
+          <button
+            type="button"
+            id="toggleQuickChips"
+            onClick={() => setShowChips((prev) => !prev)}
+            style={{
+              width: '100%',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              padding: '6px 12px',
+              background: 'transparent',
+              border: 0,
+              fontSize: 12,
+              fontWeight: 600,
+              color: 'var(--muted)',
+              cursor: 'pointer',
+            }}
+          >
+            <span>💡 Preguntas rápidas</span>
+            <span>{showChips ? '▴' : '▾'}</span>
+          </button>
+          {showChips && (
+            <div className="chips" id="chips" style={{ borderTop: 0, paddingTop: 2 }}>
+              {QUICK_CHIPS.map((q) => (
+                <button
+                  className="chip"
+                  key={q}
+                  type="button"
+                  onClick={() => {
+                    setShowChips(false);
+                    sendUser(q);
+                  }}
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div
           style={{

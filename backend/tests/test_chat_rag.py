@@ -212,14 +212,24 @@ class ChatEndpointRagAndPermissionsTest(unittest.TestCase):
         self.db.commit()
 
     def test_chat_uses_faq_rules_when_no_manuals_uploaded(self):
-        res = conversar(
+        res_tramite = conversar(
             Mensaje(texto="¿Cómo registro un trámite?"),
             db=self.db,
             current_user=None,
             model=self.model,
             index_manager=self.index_manager,
         )
-        self.assertIn("Trámites", res["respuesta"])
+        self.assertIn("Trámites", res_tramite["respuesta"])
+
+        res_cuenta = conversar(
+            Mensaje(texto="¿Cómo me registro en el portal?"),
+            db=self.db,
+            current_user=None,
+            model=self.model,
+            index_manager=self.index_manager,
+        )
+        self.assertIn("Registrarse", res_cuenta["respuesta"])
+        self.assertNotIn("Registrar y generar folio", res_cuenta["respuesta"])
 
     def test_chat_with_manuals_answers_grounded_unanswered_and_offline(self):
         self._add_manual(
