@@ -8,8 +8,9 @@
 
 | Si necesitas… | Empieza por | Qué encontrarás |
 |---------------|-------------|-----------------|
-| Entender qué ya funciona y qué falta | [FASES_DESARROLLO.md](FASES_DESARROLLO.md) | Estado real de Fases 1–6 y alcance de Fases 7–11 |
-| Reproducir el piloto de manuales de la fase 7 | [Piloto de consulta de manuales](FASE_7_PILOTO_MANUALES.md) | Tres pruebas sin Ollama, alcance verificado y siguiente paso |
+| Entender qué ya funciona y qué falta | [FASES_DESARROLLO.md](FASES_DESARROLLO.md) | Estado real de Fases 1–10 y alcance de Fase 11 |
+| Preparar despliegue en servidor CTM y pruebas pre-go-live | [DESPLIEGUE_SERVIDOR_CTM.md](DESPLIEGUE_SERVIDOR_CTM.md) | Checklist de servidor, secretos, Fase 11 y matriz de integración total |
+| Reproducir el piloto de manuales de la fase 7 | [Piloto de consulta de manuales](FASE_7_PILOTO_MANUALES.md) | Validación con PostgreSQL + Ollama y pruebas unitarias |
 | Levantar el proyecto en local | [INSTALACION_DESPLIEGUE.md](INSTALACION_DESPLIEGUE.md) | Docker PostgreSQL, Alembic, `seed.py`, FastAPI y Vite |
 | Revisar diseño técnico y datos | [ARQUITECTURA.md](ARQUITECTURA.md) | Diagramas de componentes, modelo ER de 8 tablas y flujos |
 | Consumir o extender el backend | [API_REFERENCIA.md](API_REFERENCIA.md) | Endpoints actuales, esquemas Pydantic, JWT y brechas |
@@ -25,8 +26,8 @@
 | **Backend** | FastAPI + SQLAlchemy (`<2.1`) + Alembic + PostgreSQL 16 |
 | **Autenticación** | JWT (`HS256`, `python-jose`) + hashing `bcrypt` (`passlib`) |
 | **Frontend** | React 19 + Vite 8 + React Router 7 + Axios + FullCalendar |
-| **Fases completadas** | Fases 1 a 6 (Infraestructura, Auth, Solicitudes/Folios, Archivos, Frontend SPA, Chatbot Nivel 1) |
-| **Fases en rama de integración** | Fases 7 a 11 (Chatbot RAG/LLM, Firma electrónica persistente, Calendario CRUD, Seguridad/Privacidad, Producción) |
+| **Fases completadas** | Fases 1 a 10 (Infraestructura, Auth, Solicitudes/Folios, Archivos, Frontend SPA, Chatbot FAQ + RAG, Firma cifrada, Calendario/Citas, Seguridad/Privacidad/Métricas/Notificaciones) |
+| **Fase pendiente (en servidor CTM)** | Fase 11 (Contenerización productiva, Nginx/TLS, respaldos y CI/CD — ver [DESPLIEGUE_SERVIDOR_CTM.md](DESPLIEGUE_SERVIDOR_CTM.md)) |
 | **Licencia** | Propietaria — Propiedad Intelectual Individual de Ing. Apolo Reynoso ([LICENSE](../LICENSE)) |
 
 ---

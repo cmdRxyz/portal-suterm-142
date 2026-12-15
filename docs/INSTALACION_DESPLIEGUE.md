@@ -97,7 +97,9 @@ El portal estará disponible en `http://localhost:5173`.
 
 ## Notas de endurecimiento antes de producción (Fase 11)
 
-1. Cambia `POSTGRES_PASSWORD`, `JWT_SECRET` y `SEED_ADMIN_PASS` por secretos robustos.
+> Para el procedimiento completo en el servidor oficial de CTM y la matriz de pruebas de integración total previa a la apertura, consulta [DESPLIEGUE_SERVIDOR_CTM.md](DESPLIEGUE_SERVIDOR_CTM.md).
+
+1. Cambia `POSTGRES_PASSWORD`, `JWT_SECRET`, `SIGNATURE_ENCRYPTION_KEY` y `SEED_ADMIN_PASS` por secretos robustos.
 2. Restringe `allow_origins` en `backend/main.py` al dominio productivo con HTTPS.
-3. Coloca almacenamiento persistente/respaldado para `STORAGE_DIR` y la base de datos `pgdata`.
-4. Protege los endpoints de listado y descarga sensible según rol antes de publicar en red externa.
+3. Coloca almacenamiento persistente/respaldado para `STORAGE_DIR` (incluyendo `firmas/*.png.enc`) y la base de datos `pgdata`.
+4. Ejecuta la matriz completa de pruebas pre-go-live antes de habilitar el acceso general.
