@@ -1,0 +1,4 @@
+# Root Python requirements for Portal SUTERM Seccion 142.
+# System-level dependencies (Docker, PostgreSQL 16, Node.js, Ollama) cannot be
+# installed by pip; use scripts/setup-server.ps1 (Windows) or scripts/setup-server.sh (Linux).
+-r backend/requirements.txt

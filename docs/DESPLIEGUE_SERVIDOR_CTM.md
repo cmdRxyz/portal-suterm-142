@@ -10,7 +10,8 @@ Antes de iniciar la Fase 11, confirmar y registrar:
 
 - [ ] **Hardware del servidor:** CPU, RAM disponible y GPU/VRAM (actualizar en [instructions.md](instructions.md#L7-L10) para confirmar modelos de Ollama).
 - [ ] **Red y dominio:** dominio/subdominio oficial, certificado TLS (HTTPS) y puertos permitidos (`80`/`443` expuestos; `5432`, `8000` y `11434` solo en red interna/localhost).
-- [ ] **Software base:** Docker + Docker Compose, Ollama instalado con `qwen3-embedding` y `qwen3:0.6b` (o modelo superior si la VRAM del servidor lo permite).
+- [ ] **Software base:** Docker + Docker Compose, Python 3.12+, Node.js 20+, Ollama instalado con `qwen3-embedding` y `qwen3:0.6b` (o modelo superior si la VRAM del servidor lo permite).
+  - Bootstrap automatizado disponible en [requirements.txt](../requirements.txt) (dependencias Python `pip`), [scripts/setup-server.ps1](../scripts/setup-server.ps1) (Windows con Scoop/Winget) y [scripts/setup-server.sh](../scripts/setup-server.sh) (Linux Debian/Ubuntu).
 - [ ] **Manuales oficiales:** archivos definitivos (`.pdf`/`.txt`) que sustituirán al manual sintético de pruebas (`ManualCTM.pdf`) en la biblioteca (`tipo="manual"`).
 
 ---
